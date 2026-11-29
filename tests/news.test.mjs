@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeArticle, plainParagraphs, publicationDate, safeVideoUrl, decodeSegment } from '../src/lib/news-format.js';
+import { normalizeArticle, plainParagraphs, publicationDate, safeArticleHtml, safeVideoUrl, decodeSegment } from '../src/lib/news-format.js';
 import { getNewsDataset, getArticle, getCategoryArticles } from '../src/lib/news.js';
 import { navigationItems, isHomeCategory } from '../src/lib/navigation.js';
 
@@ -15,6 +15,11 @@ test('publication dates use Bangladesh time at the midnight boundary',()=>{
 });
 test('article text removes executable markup and preserves separate paragraphs',()=>{
  assert.deepEqual(plainParagraphs('<p>প্রথম &amp; দ্বিতীয়</p><script>alert(1)</script><p>শেষ<br>লাইন</p>'),['প্রথম & দ্বিতীয়','শেষ','লাইন']);
+});
+test('safeArticleHtml preserves safe formatting tags and strips scripts and attributes',()=>{
+ const html=safeArticleHtml('<p onclick="x()"><strong style="color:red">বোল্ড</strong> ও <em>ইটালিক</em></p><script>alert(1)</script>');
+ assert.equal(html,'<p><strong>বোল্ড</strong> ও <em>ইটালিক</em></p>');
+ assert.equal(safeArticleHtml('প্রথম অনুচ্ছেদ\n\nদ্বিতীয় অনুচ্ছেদ'),'<p>প্রথম অনুচ্ছেদ</p><p>দ্বিতীয় অনুচ্ছেদ</p>');
 });
 test('normalization preserves real AI and audio output without inventing content',()=>{
  const data=normalizeArticle({...article,ai_summary:'সারসংক্ষেপ।',audio_status:'PENDING',audio_file_url:null});

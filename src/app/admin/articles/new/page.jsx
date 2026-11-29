@@ -7,6 +7,8 @@ import { AdminLayout, PageHeader } from "@/components/admin/AdminLayout.jsx";
 import { isEditorRole, articlesApi, categoriesApi } from "@/lib/api-client.js";
 import { useAdminAuth } from "@/lib/admin-auth.js";
 import { Button, Input, Label, Textarea, Select, Switch } from "@/components/admin/ui.jsx";
+import RichTextEditor from "@/components/admin/RichTextEditor.jsx";
+import { plainParagraphs } from "@/lib/news-format.js";
 import { districts } from "@/lib/districts.js";
 import { Send, CheckCircle2, Save, ImagePlus, X, ArrowLeft } from "lucide-react";
 
@@ -72,13 +74,15 @@ export default function NewArticlePage() {
     setImagePreview("");
   };
 
+  const plainContentText = plainParagraphs(content).join(" ");
+
   const handleCreate = async (e, mode) => {
     e.preventDefault();
-    if (!title.trim() || !content.trim() || !categoryId) {
+    if (!title.trim() || !plainContentText || !categoryId) {
       setError("সবগুলো আবশ্যক ঘর পূরণ করুন");
       return;
     }
-    if (content.trim().length < 50) {
+    if (plainContentText.length < 50) {
       setError("সংবাদের মূল লেখা অন্তত ৫০ অক্ষরের হতে হবে");
       return;
     }
@@ -206,17 +210,14 @@ export default function NewArticlePage() {
         {/* Content */}
         <div>
           <Label htmlFor="content">মূল সংবাদ * (ন্যূনতম ৫০ অক্ষর)</Label>
-          <Textarea
+          <RichTextEditor
             id="content"
-            required
-            rows={12}
             value={content}
-            onChange={(e) => setContent(e.target.value)}
+            onChange={setContent}
             placeholder="সংবাদের সম্পূর্ণ বিবরণ অনুচ্ছেদ আকারে লিখুন…"
-            className="font-serif text-base leading-relaxed"
           />
           <p className="text-xs text-neutral-400 mt-1 text-right">
-            অক্ষর সংখ্যা: {content.length}
+            অক্ষর সংখ্যা: {plainContentText.length}
           </p>
         </div>
 

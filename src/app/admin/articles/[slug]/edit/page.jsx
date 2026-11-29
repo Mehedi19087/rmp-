@@ -7,6 +7,8 @@ import { AdminLayout, PageHeader } from "@/components/admin/AdminLayout.jsx";
 import { isEditorRole, articlesApi, categoriesApi } from "@/lib/api-client.js";
 import { useAdminAuth } from "@/lib/admin-auth.js";
 import { Button, Input, Label, Textarea, Select, Switch } from "@/components/admin/ui.jsx";
+import RichTextEditor from "@/components/admin/RichTextEditor.jsx";
+import { plainParagraphs } from "@/lib/news-format.js";
 import { districts } from "@/lib/districts.js";
 import { Save, Send, CheckCircle2, ImagePlus, X, ArrowLeft } from "lucide-react";
 
@@ -80,7 +82,8 @@ export default function EditArticlePage() {
 
   const handleUpdate = async (e, mode) => {
     e.preventDefault();
-    if (!title.trim() || !content.trim() || !categoryId) {
+    const plainContentText = plainParagraphs(content).join(" ");
+    if (!title.trim() || !plainContentText || !categoryId) {
       setError("আবশ্যক সব ঘর পূরণ করুন");
       return;
     }
@@ -237,13 +240,11 @@ export default function EditArticlePage() {
         {/* Content */}
         <div>
           <Label htmlFor="content">মূল সংবাদ *</Label>
-          <Textarea
+          <RichTextEditor
             id="content"
-            required
-            rows={12}
             value={content}
-            onChange={(e) => setContent(e.target.value)}
-            className="font-serif text-base leading-relaxed"
+            onChange={setContent}
+            placeholder="সংবাদের সম্পূর্ণ বিবরণ অনুচ্ছেদ আকারে লিখুন…"
           />
         </div>
 

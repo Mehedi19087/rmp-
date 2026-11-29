@@ -75,7 +75,18 @@ export default async function Article({params}) {
       {article.image && <figure className="journal-article-photo"><img src={article.image} alt={article.title} width={1200} height={650} fetchPriority="high"/>{(article.caption || article.photoCredit) && <figcaption>{article.caption}{article.photoCredit && ` · ছবি: ${article.photoCredit}`}</figcaption>}</figure>}
       {article.videoUrl && <VideoPlayer key={article.videoUrl} url={article.videoUrl} title={article.title} poster={article.image}/>}
       <ArticleReader key={id} id={id} audioUrl={article.audioUrl} audioStatus={article.audioStatus} audioDelayed={article.audioDelayed} summary={article.aiSummary}/>
-      <div className="journal-article-body prose">{article.content.map((p,i)=><p key={i}>{p}</p>)}</div>
+      {article.contentHtml ? (
+        <div
+          className="journal-article-body prose"
+          dangerouslySetInnerHTML={{ __html: article.contentHtml }}
+        />
+      ) : (
+        <div className="journal-article-body prose">
+          {article.content.map((p, i) => (
+            <p key={i}>{p}</p>
+          ))}
+        </div>
+      )}
       <PublicAd slot="IN_ARTICLE"/>
       <div className="journal-article-tags"><span>সম্পর্কিত বিষয়</span><Link href={`/category/${article.category}`}>{article.categoryLabel}</Link>{article.districts.map((d)=><Link key={d.slug} href={`/category/${article.category}?district=${encodeURIComponent(d.slug)}`}>{d.name}</Link>)}</div>
       {related.length>0 && <section className="journal-section"><div className="journal-section-heading"><h2>আরও পড়ুন</h2><Link href={`/category/${article.category}`}>সব খবর →</Link></div><div className="journal-card-grid">{related.map((a)=><EditorialStory key={a.id} story={a}/>)}</div></section>}

@@ -16,16 +16,60 @@ export function plainParagraphs(value = "") {
     .split(/\n+/).map((p) => p.trim()).filter(Boolean);
 }
 
+const ALLOWED_ARTICLE_TAGS = new Set([
+  "p",
+  "br",
+  "strong",
+  "b",
+  "em",
+  "i",
+  "u",
+  "ul",
+  "ol",
+  "li",
+  "h2",
+  "h3",
+  "blockquote",
+]);
+
+export function safeArticleHtml(value = "") {
+  const cleaned = String(value || "")
+    .replace(/<(script|style|iframe|object|embed|noscript)\b[^>]*>[\s\S]*?<\/\1>/gi, "")
+    .replace(/<(script|style|iframe|object|embed|noscript)\b[^>]*\/?>/gi, "")
+    .trim();
+  if (!cleaned) return "";
+
+  const hasBlockTags = /<(?:p|div|h[1-6]|ul|ol|li|blockquote)\b/i.test(cleaned);
+  let normalized = cleaned;
+  if (!hasBlockTags) {
+    normalized = cleaned
+      .split(/\n+/)
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => `<p>${line}</p>`)
+      .join("");
+  }
+
+  return normalized.replace(/<\/?([a-z0-9]+)(?:\s[^>]*)?\/?>/gi, (match, rawTag) => {
+    const tag = rawTag.toLowerCase();
+    if (!ALLOWED_ARTICLE_TAGS.has(tag)) return "";
+    if (tag === "br") return "<br />";
+    const isClosing = match.startsWith("</");
+    return isClosing ? `</${tag}>` : `<${tag}>`;
+  });
+}
+
 export function normalizeArticle(article) {
   const published = article.published_at || article.created_at;
   const content = plainParagraphs(article.content);
+  const contentHtml = safeArticleHtml(article.content);
   const summary = plainParagraphs(article.ai_summary).join(" ");
   return {
     id: article.slug, apiId: article.id, title: article.title,
     category: article.category?.slug || "", categoryLabel: article.category?.name || "সংবাদ",
     image: safeUrl(article.featured_image_url),
     subtitle: article.excerpt || summary || content[0] || "",
-    content, aiSummary: summary,
+    content, contentHtml, aiSummary: summary,
     audioUrl: safeUrl(article.audio_file_url), audioStatus: article.audio_status || "",
     audioDelayed: Boolean(article.audio_is_delayed),
     videoUrl: safeVideoUrl(article.video_url),
