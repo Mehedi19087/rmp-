@@ -40,14 +40,28 @@ export const getNewsDataset = cache(async () => {
   const results = await Promise.allSettled([list("categories/"), list("articles/")]);
   const fetchedCategories =
     results[0].status === "fulfilled"
-      ? results[0].value.map((c) => ({ id: c.id, name: c.name, slug: c.slug, subcategories: [] }))
+      ? results[0].value.map((c) => ({
+          id: c.id,
+          name: c.name,
+          slug: c.slug,
+          serial: typeof c.serial === "number" ? c.serial : null,
+          subcategories: [],
+        }))
       : [];
   const categories = fetchedCategories.length > 0 ? fetchedCategories : [...DEFAULT_RMP_CATEGORIES];
-  categories.sort(
-    (a, b) =>
-      (categoryOrder.indexOf(a.slug) < 0 ? 99 : categoryOrder.indexOf(a.slug)) -
-      (categoryOrder.indexOf(b.slug) < 0 ? 99 : categoryOrder.indexOf(b.slug))
-  );
+  categories.sort((a, b) => {
+    const aHasSerial = typeof a.serial === "number";
+    const bHasSerial = typeof b.serial === "number";
+    if (aHasSerial && bHasSerial && a.serial !== b.serial) {
+      return a.serial - b.serial;
+    }
+    if (aHasSerial !== bHasSerial) {
+      return aHasSerial ? -1 : 1;
+    }
+    const aIdx = categoryOrder.indexOf(a.slug);
+    const bIdx = categoryOrder.indexOf(b.slug);
+    return (aIdx < 0 ? 99 : aIdx) - (bIdx < 0 ? 99 : bIdx);
+  });
   const articles =
     results[1].status === "fulfilled"
       ? results[1].value

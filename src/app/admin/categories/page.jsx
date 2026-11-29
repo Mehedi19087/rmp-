@@ -13,13 +13,24 @@ export default function CategoriesPage() {
   const [editing, setEditing] = useState(null);
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
+  const [serial, setSerial] = useState("");
 
   const load = () => {
     setLoading(true);
     setError(null);
     categoriesApi
       .list()
-      .then((data) => setItems(Array.isArray(data) ? data : []))
+      .then((data) => {
+        const rows = Array.isArray(data) ? data : [];
+        rows.sort((a, b) => {
+          const aHas = typeof a.serial === "number";
+          const bHas = typeof b.serial === "number";
+          if (aHas && bHas && a.serial !== b.serial) return a.serial - b.serial;
+          if (aHas !== bHas) return aHas ? -1 : 1;
+          return (a.name || "").localeCompare(b.name || "");
+        });
+        setItems(rows);
+      })
       .catch((e) => setError(e.message || "ক্যাটাগরি লোড ব্যর্থ"))
       .finally(() => setLoading(false));
   };
@@ -30,22 +41,35 @@ export default function CategoriesPage() {
     setEditing(null);
     setName("");
     setSlug("");
+    setSerial("");
   };
 
   const startEdit = (cat) => {
     setEditing(cat);
     setName(cat.name);
     setSlug(cat.slug);
+    setSerial(cat.serial ?? "");
   };
 
   const onSubmit = async (e) => {
     e.preventDefault();
     setError(null);
+    const trimmedSerial = String(serial).trim();
+    const parsedSerial = trimmedSerial === "" ? null : Number(trimmedSerial);
+    if (parsedSerial !== null && (!Number.isInteger(parsedSerial) || parsedSerial < 1)) {
+      setError("সিরিয়াল ১ বা তার বড় পূর্ণসংখ্যা হতে হবে");
+      return;
+    }
+    const payload = {
+      name: name.trim(),
+      slug: slug.trim() || undefined,
+      serial: parsedSerial,
+    };
     try {
       if (editing) {
-        await categoriesApi.update(editing.slug, { name: name.trim(), slug: slug.trim() || undefined });
+        await categoriesApi.update(editing.slug, payload);
       } else {
-        await categoriesApi.create({ name: name.trim(), slug: slug.trim() || undefined });
+        await categoriesApi.create(payload);
       }
       reset();
       load();
@@ -119,6 +143,21 @@ export default function CategoriesPage() {
               onChange={(e) => setSlug(e.target.value)}
             />
           </div>
+          <div>
+            <Label htmlFor="serial">সিরিয়াল / র‍্যাংক (ঐচ্ছিক)</Label>
+            <Input
+              id="serial"
+              type="number"
+              min="1"
+              step="1"
+              placeholder="যেমন: 1 (প্রথমে দেখাতে)"
+              value={serial}
+              onChange={(e) => setSerial(e.target.value)}
+            />
+            <p className="mt-1 text-[11px] text-neutral-500">
+              ছোট সংখ্যা আগে দেখাবে (১ প্রথম, ২ দ্বিতীয়)। খালি রাখলে শেষে যাবে।
+            </p>
+          </div>
           <div className="flex items-center gap-2 pt-2">
             <Button type="submit" className="w-full">
               {editing ? (
@@ -147,6 +186,7 @@ export default function CategoriesPage() {
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b bg-neutral-50/80 text-neutral-600 font-semibold uppercase tracking-wider">
+                  <th className="px-4 py-3 w-20">সিরিয়াল</th>
                   <th className="px-4 py-3">নাম</th>
                   <th className="px-4 py-3">স্লাগ</th>
                   <th className="px-4 py-3 text-right">পদক্ষেপ</th>
@@ -155,19 +195,28 @@ export default function CategoriesPage() {
               <tbody className="divide-y divide-neutral-200">
                 {loading ? (
                   <tr>
-                    <td colSpan={3} className="px-4 py-8 text-center text-neutral-400">
+                    <td colSpan={4} className="px-4 py-8 text-center text-neutral-400">
                       লোড হচ্ছে…
                     </td>
                   </tr>
                 ) : items.length === 0 ? (
                   <tr>
-                    <td colSpan={3} className="px-4 py-8 text-center text-neutral-400">
+                    <td colSpan={4} className="px-4 py-8 text-center text-neutral-400">
                       কোনো ক্যাটাগরি তৈরি করা হয়নি।
                     </td>
                   </tr>
                 ) : (
                   items.map((c) => (
                     <tr key={c.id || c.slug} className="hover:bg-neutral-50 transition-colors">
+                      <td className="px-4 py-3 font-mono text-neutral-700">
+                        {typeof c.serial === "number" ? (
+                          <span className="inline-flex items-center justify-center min-w-[26px] px-1.5 py-0.5 rounded bg-neutral-100 font-semibold text-neutral-800">
+                            {c.serial}
+                          </span>
+                        ) : (
+                          <span className="text-neutral-400">—</span>
+                        )}
+                      </td>
                       <td className="px-4 py-3 font-semibold text-neutral-900">{c.name}</td>
                       <td className="px-4 py-3 font-mono text-neutral-500">{c.slug}</td>
                       <td className="px-4 py-3 text-right whitespace-nowrap">

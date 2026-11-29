@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Calendar,
+  ChevronDown,
   Home,
   Menu,
   Moon,
@@ -22,15 +23,48 @@ import { Brand } from "./NewsElements";
 import BreakingTicker from "./BreakingTicker";
 import { navigationItems } from "@/lib/navigation";
 
+const MAX_PRIMARY_NAV_ITEMS = 11;
+
 export default function Header({ english = false }) {
   const { categories, articles, dateLabel, bengaliDateLabel } = useNews();
   const navItems = navigationItems(categories);
+  const visibleNavItems = navItems.slice(0, MAX_PRIMARY_NAV_ITEMS);
+  const moreNavItems = navItems.slice(MAX_PRIMARY_NAV_ITEMS);
   const [panel, setPanel] = useState(null);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [darkMode, setDarkMode] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
   const closeRef = useRef(null);
+  const moreRef = useRef(null);
+
+  const isNavItemActive = (item) =>
+    pathname === item.href ||
+    (item.href !== "/" && pathname?.startsWith(`${item.href}/`));
+  const isMoreActive = moreNavItems.some(isNavItemActive);
+
+  useEffect(() => {
+    setMoreOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onPointerDown = (e) => {
+      if (moreRef.current && !moreRef.current.contains(e.target)) {
+        setMoreOpen(false);
+      }
+    };
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setMoreOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [moreOpen]);
 
   useEffect(() => {
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
@@ -165,30 +199,67 @@ export default function Header({ english = false }) {
         {/* Sticky Primary Navigation — RMP Police Navy */}
         <nav className="rmp-nav-bar" aria-label="প্রধান নেভিগেশন">
           <div className="site-width rmp-nav-inner">
-            <div className="rmp-nav-scroll">
-              <Link
-                href="/"
-                className={`rmp-nav-home ${pathname === "/" ? "is-active" : ""}`}
-                aria-label="প্রথম পাতা"
-                title="প্রথম পাতা"
-              >
-                <Home size={20} className="shrink-0" />
-              </Link>
+            <div className="rmp-nav-main">
+              <div className="rmp-nav-scroll">
+                <Link
+                  href="/"
+                  className={`rmp-nav-home ${pathname === "/" ? "is-active" : ""}`}
+                  aria-label="প্রথম পাতা"
+                  title="প্রথম পাতা"
+                >
+                  <Home size={20} className="shrink-0" />
+                </Link>
 
-              {navItems.map((item) => {
-                const active =
-                  pathname === item.href ||
-                  (item.href !== "/" && pathname?.startsWith(`${item.href}/`));
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`rmp-nav-link ${active ? "is-active" : ""}`}
+                {visibleNavItems.map((item) => {
+                  const active = isNavItemActive(item);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={`rmp-nav-link ${active ? "is-active" : ""}`}
+                    >
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </div>
+
+              {moreNavItems.length > 0 && (
+                <div className="rmp-nav-more" ref={moreRef}>
+                  <button
+                    type="button"
+                    className={`rmp-nav-link rmp-nav-more-btn ${moreOpen || isMoreActive ? "is-active" : ""}`}
+                    onClick={() => setMoreOpen((prev) => !prev)}
+                    aria-expanded={moreOpen}
+                    aria-haspopup="menu"
                   >
-                    {item.label}
-                  </Link>
-                );
-              })}
+                    <span>আরও</span>
+                    <ChevronDown
+                      size={16}
+                      className={`rmp-nav-more-chevron ${moreOpen ? "is-open" : ""}`}
+                    />
+                  </button>
+
+                  {moreOpen && (
+                    <div className="rmp-nav-dropdown" role="menu" aria-label="আরও বিভাগ">
+                      {moreNavItems.map((item) => {
+                        const active = isNavItemActive(item);
+                        return (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            role="menuitem"
+                            onClick={() => setMoreOpen(false)}
+                            className={`rmp-nav-dropdown-item ${active ? "is-active" : ""}`}
+                          >
+                            {item.label}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="rmp-nav-actions">

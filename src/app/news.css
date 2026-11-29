@@ -331,16 +331,25 @@
 /* RMP Sticky Nav Bar — Police Navy */
 .rmp-nav-bar{position:sticky;top:0;z-index:45;background:#0b2545;box-shadow:0 3px 10px rgba(7,25,48,0.14)}
 .rmp-nav-inner{display:flex;align-items:stretch;justify-content:space-between;gap:12px;min-height:50px}
+.rmp-nav-main{display:flex;align-items:stretch;min-width:0;flex:1}
 .rmp-nav-scroll{display:flex;align-items:stretch;gap:2px;overflow-x:auto;scrollbar-width:none;min-width:0}
 .rmp-nav-scroll::-webkit-scrollbar{display:none}
 .rmp-nav-home{position:relative;display:inline-flex;align-items:center;justify-content:center;width:48px;flex-shrink:0;color:#ffffff;transition:background .16s}
 .rmp-nav-home:hover{background:rgba(255,255,255,0.12);color:#ffffff}
 .rmp-nav-home.is-active{background:rgba(255,255,255,0.14);color:#ffffff}
 .rmp-nav-home.is-active::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#5eead4}
-.rmp-nav-link{position:relative;display:inline-flex;align-items:center;padding:0 14px;color:#e2e8f0;font-size:16px;font-weight:600;white-space:nowrap;transition:background .16s,color .16s}
+.rmp-nav-link{position:relative;display:inline-flex;align-items:center;padding:0 12px;color:#e2e8f0;font-size:16px;font-weight:600;white-space:nowrap;transition:background .16s,color .16s}
 .rmp-nav-link:hover{background:rgba(255,255,255,0.1);color:#ffffff}
 .rmp-nav-link.is-active{background:rgba(255,255,255,0.14);color:#ffffff}
 .rmp-nav-link.is-active::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#5eead4}
+.rmp-nav-more{position:relative;display:inline-flex;align-items:stretch;flex-shrink:0}
+.rmp-nav-more-btn{gap:4px;border:0;background:transparent;cursor:pointer;font-family:inherit}
+.rmp-nav-more-chevron{transition:transform .16s}
+.rmp-nav-more-chevron.is-open{transform:rotate(180deg)}
+.rmp-nav-dropdown{position:absolute;top:100%;right:0;min-width:210px;background:#ffffff;border:1px solid #dce3ec;border-top:3px solid #007a6e;border-radius:0 0 8px 8px;box-shadow:0 12px 28px rgba(7,25,48,0.18);padding:6px;z-index:55;display:flex;flex-direction:column;gap:2px}
+.rmp-nav-dropdown-item{display:block;padding:9px 12px;border-radius:6px;color:#0f172a;font-size:15px;font-weight:600;white-space:nowrap;transition:background .15s,color .15s}
+.rmp-nav-dropdown-item:hover{background:#eaf1f8;color:#0b2545}
+.rmp-nav-dropdown-item.is-active{background:#0b2545;color:#ffffff}
 .rmp-nav-actions{display:flex;align-items:center;gap:4px;flex-shrink:0}
 .rmp-nav-icon-btn{width:38px;height:38px;border-radius:8px;border:0;background:transparent;color:#e2e8f0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .16s,color .16s}
 .rmp-nav-icon-btn:hover{background:rgba(255,255,255,0.14);color:#ffffff}
@@ -489,5 +498,9 @@
 [data-theme="dark"] .rmp-drawer-link,
 [data-theme="dark"] .rmp-drawer-result-item{background:#1e293b;border-color:#334155;color:#e2e8f0}
 [data-theme="dark"] .rmp-drawer-link:hover{background:#007a6e;border-color:#007a6e;color:#ffffff}
+[data-theme="dark"] .rmp-nav-dropdown{background:#0f172a;border-color:#334155;border-top-color:#5eead4}
+[data-theme="dark"] .rmp-nav-dropdown-item{color:#e2e8f0}
+[data-theme="dark"] .rmp-nav-dropdown-item:hover{background:#1e293b;color:#ffffff}
+[data-theme="dark"] .rmp-nav-dropdown-item.is-active{background:#007a6e;color:#ffffff}
 
 
