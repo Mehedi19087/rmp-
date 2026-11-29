@@ -98,6 +98,15 @@ export default function Footer() {
 
           <div className="rmp-footer-bottom">
             <nav className="rmp-footer-links" aria-label="প্রয়োজনীয় লিংক">
+              <a href="https://police.gov.bd" target="_blank" rel="noreferrer">
+                বাংলাদেশ পুলিশ
+              </a>
+              <a href="https://gd.police.gov.bd" target="_blank" rel="noreferrer">
+                অনলাইন জিডি
+              </a>
+              <a href="https://pcc.police.gov.bd" target="_blank" rel="noreferrer">
+                পুলিশ ক্লিয়ারেন্স সার্টিফিকেট
+              </a>
               <Link href="/about">আমাদের সম্পর্কে</Link>
               <Link href="/contact">যোগাযোগ</Link>
               <Link href="/photostory">ফটো গ্যালারী</Link>
