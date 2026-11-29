@@ -23,13 +23,16 @@ import { Brand } from "./NewsElements";
 import BreakingTicker from "./BreakingTicker";
 import { navigationItems } from "@/lib/navigation";
 
-const MAX_PRIMARY_NAV_ITEMS = 11;
+const DEFAULT_VISIBLE_NAV_ITEMS = 8;
 
 export default function Header({ english = false }) {
   const { categories, articles, dateLabel, bengaliDateLabel } = useNews();
   const navItems = navigationItems(categories);
-  const visibleNavItems = navItems.slice(0, MAX_PRIMARY_NAV_ITEMS);
-  const moreNavItems = navItems.slice(MAX_PRIMARY_NAV_ITEMS);
+  const [visibleCount, setVisibleCount] = useState(
+    Math.min(DEFAULT_VISIBLE_NAV_ITEMS, navItems.length)
+  );
+  const visibleNavItems = navItems.slice(0, visibleCount);
+  const moreNavItems = navItems.slice(visibleCount);
   const [panel, setPanel] = useState(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -38,6 +41,61 @@ export default function Header({ english = false }) {
   const pathname = usePathname();
   const closeRef = useRef(null);
   const moreRef = useRef(null);
+  const navMainRef = useRef(null);
+  const measureRef = useRef(null);
+
+  useEffect(() => {
+    const computeVisible = () => {
+      const container = navMainRef.current;
+      const measure = measureRef.current;
+      if (!container || !measure) return;
+
+      const totalWidth = container.clientWidth;
+      if (totalWidth <= 0) return;
+
+      const homeWidth = 48;
+      const moreButtonReserve = 88;
+      const gap = 2;
+      const itemEls = Array.from(measure.children);
+      if (itemEls.length === 0) return;
+
+      const widths = itemEls.map((el) => Math.ceil(el.getBoundingClientRect().width));
+      const allItemsWidth =
+        homeWidth + widths.reduce((sum, w) => sum + w + gap, 0);
+
+      if (allItemsWidth <= totalWidth) {
+        setVisibleCount(navItems.length);
+        return;
+      }
+
+      const budget = Math.max(0, totalWidth - homeWidth - moreButtonReserve);
+      let used = 0;
+      let count = 0;
+      for (const w of widths) {
+        if (used + w + gap > budget) break;
+        used += w + gap;
+        count += 1;
+      }
+      setVisibleCount(Math.max(1, count));
+    };
+
+    computeVisible();
+    const observer =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(computeVisible)
+        : null;
+    if (observer && navMainRef.current) {
+      observer.observe(navMainRef.current);
+    }
+    window.addEventListener("resize", computeVisible);
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(computeVisible).catch(() => {});
+    }
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", computeVisible);
+    };
+  }, [navItems.length]);
 
   const isNavItemActive = (item) =>
     pathname === item.href ||
@@ -199,7 +257,14 @@ export default function Header({ english = false }) {
         {/* Sticky Primary Navigation — RMP Police Navy */}
         <nav className="rmp-nav-bar" aria-label="প্রধান নেভিগেশন">
           <div className="site-width rmp-nav-inner">
-            <div className="rmp-nav-main">
+            <div className="rmp-nav-main" ref={navMainRef}>
+              <div className="rmp-nav-measure" ref={measureRef} aria-hidden="true">
+                {navItems.map((item) => (
+                  <span key={item.href} className="rmp-nav-link">
+                    {item.label}
+                  </span>
+                ))}
+              </div>
               <div className="rmp-nav-scroll">
                 <Link
                   href="/"

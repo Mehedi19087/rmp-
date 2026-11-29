@@ -104,6 +104,7 @@ export function normalizeArticle(article) {
     photos: article.photos?.map((p) => typeof p === "string" ? safeUrl(p) : safeUrl(p.url)).filter(Boolean),
     publishedISO: published || "", publicationDate: publicationDate(published),
     publishedAt: publicationDate(published) ? new Date(published).toLocaleDateString("bn-BD", {timeZone:"Asia/Dhaka", dateStyle:"long"}) : "",
+    publishedTime: publicationDate(published) ? new Date(published).toLocaleTimeString("bn-BD", {timeZone:"Asia/Dhaka", hour:"numeric", minute:"2-digit", hour12:true}) : "",
     author: [article.author?.first_name, article.author?.last_name].filter(Boolean).join(" ") || "নিজস্ব প্রতিবেদক",
     districts: article.districts || [], isLive: Boolean(article.is_breaking),
     views: article.views ?? article.view_count ?? null,
