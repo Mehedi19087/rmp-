@@ -133,7 +133,7 @@ function AdminShell({ children }) {
                 onClick={() => setMobileOpen(false)}
                 className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors ${
                   active
-                    ? "bg-neutral-900 text-white font-medium"
+                    ? "bg-white text-[#0b2545] font-semibold border border-neutral-200 shadow-xs"
                     : "text-neutral-700 hover:bg-neutral-100"
                 }`}
               >
