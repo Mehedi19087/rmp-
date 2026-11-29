@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { decodeSegment } from "@/lib/news-format";
 import { notFound } from "next/navigation";
-import { BookOpen, Calendar, User } from "lucide-react";
+import { BookOpen, Calendar, Eye, User } from "lucide-react";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import ArticleTools from "@/components/ArticleTools";
@@ -70,7 +70,7 @@ export default async function Article({params}) {
     <header className="journal-article-heading">
       <Link className="journal-article-category" href={`/category/${article.category}`}>{article.categoryLabel}</Link>
       <h1>{article.title}</h1>
-      <div className="journal-byline"><div className="journal-author"><span className="journal-author-icon"><User size={21}/></span><div><strong>{article.author}</strong><div><span><Calendar size={13}/>{article.publishedAt}</span><span><BookOpen size={13}/>{minutes.toLocaleString("bn-BD")} মিনিট পাঠ</span></div></div></div><ArticleTools id={id} title={article.title}/></div>
+      <div className="journal-byline"><div className="journal-author"><span className="journal-author-icon"><User size={21}/></span><div><strong>{article.author}</strong><div><span><Calendar size={13}/>{article.publishedAt}</span><span><BookOpen size={13}/>{minutes.toLocaleString("bn-BD")} মিনিট পাঠ</span>{typeof article.views === "number" && <span><Eye size={13}/>{article.views.toLocaleString("bn-BD")} বার পঠিত</span>}</div></div></div><ArticleTools id={id} title={article.title}/></div>
     </header>
       {article.image && <figure className="journal-article-photo"><img src={article.image} alt={article.title} width={1200} height={650} fetchPriority="high"/>{(article.caption || article.photoCredit) && <figcaption>{article.caption}{article.photoCredit && ` · ছবি: ${article.photoCredit}`}</figcaption>}</figure>}
       {article.videoUrl && <VideoPlayer key={article.videoUrl} url={article.videoUrl} title={article.title} poster={article.image}/>}

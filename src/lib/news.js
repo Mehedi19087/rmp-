@@ -90,6 +90,51 @@ export const getArticle = cache(async (slug) => {
   }
 });
 
+export const DEFAULT_EDITORIAL_BOARD = [
+  {
+    id: "default-1",
+    serial: 1,
+    role: "প্রধান পৃষ্ঠপোষক",
+    name: "মোহাম্মদ ফয়েজুল কবির, পিপিএম",
+    title: "পুলিশ কমিশনার (ডিআইজি)",
+    extra: "",
+    org: "রাজশাহী মেট্রোপলিটন পুলিশ",
+    featured: true,
+  },
+  {
+    id: "default-2",
+    serial: 2,
+    role: "সম্পাদক",
+    name: "মো: গাজিউর রহমান, পিপিএম",
+    title: "উপ-পুলিশ কমিশনার, এসআরইউ (চলতি দায়িত্বে)",
+    extra: "অতিরিক্ত দায়িত্বে - এডিসি মিডিয়া",
+    org: "রাজশাহী মেট্রোপলিটন পুলিশ",
+    featured: false,
+  },
+  {
+    id: "default-3",
+    serial: 3,
+    role: "বার্তা সম্পাদক",
+    name: "মিডিয়া সেল",
+    title: "জনসংযোগ ও মিডিয়া শাখা",
+    extra: "",
+    org: "রাজশাহী মেট্রোপলিটন পুলিশ",
+    featured: false,
+  },
+];
+
+export const getEditorialBoard = cache(async () => {
+  try {
+    const rows = await list("editorial-board/");
+    if (Array.isArray(rows) && rows.length > 0) {
+      return rows;
+    }
+  } catch {
+    // Fallback to default board if endpoint is unavailable.
+  }
+  return [...DEFAULT_EDITORIAL_BOARD];
+});
+
 export const getCategoryArticles = cache(async (slug, district = "") => {
   const query = new URLSearchParams({ category: slug, ...(district ? { district } : {}) });
   try {

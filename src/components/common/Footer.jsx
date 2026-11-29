@@ -35,7 +35,8 @@ const EDITORIAL_BOARD = [
 ];
 
 export default function Footer() {
-  const { categories } = useNews();
+  const { categories, editorialBoard } = useNews();
+  const members = editorialBoard && editorialBoard.length > 0 ? editorialBoard : EDITORIAL_BOARD;
 
   return (
     <footer className="rmp-footer">
@@ -48,9 +49,9 @@ export default function Footer() {
           </div>
 
           <div className="rmp-editorial-grid">
-            {EDITORIAL_BOARD.map((member) => (
+            {members.map((member) => (
               <div
-                key={member.role}
+                key={member.id || `${member.role}-${member.name}`}
                 className={`rmp-editorial-card ${member.featured ? "is-featured" : ""}`}
               >
                 <span className="rmp-editorial-role">{member.role}</span>

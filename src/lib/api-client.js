@@ -240,6 +240,28 @@ export const categoriesApi = {
     }),
 };
 
+// ---------- Editorial Board APIs ----------
+export const editorialBoardApi = {
+  list: () => apiFetch("/api/news/editorial-board/"),
+  create: (data) =>
+    apiFetch("/api/news/editorial-board/", {
+      method: "POST",
+      body: JSON.stringify(data),
+      auth: true,
+    }),
+  update: (id, data) =>
+    apiFetch(`/api/news/editorial-board/${id}/`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+      auth: true,
+    }),
+  remove: (id) =>
+    apiFetch(`/api/news/editorial-board/${id}/`, {
+      method: "DELETE",
+      auth: true,
+    }),
+};
+
 // ---------- Articles APIs ----------
 export const articlesApi = {
   list: (params = {}) => apiFetch(`/api/news/articles/${qs(params)}`),

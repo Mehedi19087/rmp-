@@ -1,7 +1,7 @@
 import "./globals.css";
 import "./news.css";
 import NewsProvider from "@/components/news/NewsProvider";
-import { getNewsDataset } from "@/lib/news";
+import { getEditorialBoard, getNewsDataset } from "@/lib/news";
 
 export const metadata = {
   metadataBase: new URL("https://news.rmp.gov.bd"),
@@ -14,7 +14,10 @@ export const metadata = {
 };
 
 export default async function RootLayout({ children }) {
-  const data = await getNewsDataset();
+  const [data, editorialBoard] = await Promise.all([
+    getNewsDataset(),
+    getEditorialBoard(),
+  ]);
   return (
     <html lang="bn" className="h-full scroll-smooth" suppressHydrationWarning>
       <head>
@@ -25,7 +28,7 @@ export default async function RootLayout({ children }) {
         />
       </head>
       <body className="min-h-full flex flex-col bg-[#f8fafc] text-[#0f172a]">
-        <NewsProvider data={data}>{children}</NewsProvider>
+        <NewsProvider data={{ ...data, editorialBoard }}>{children}</NewsProvider>
       </body>
     </html>
   );

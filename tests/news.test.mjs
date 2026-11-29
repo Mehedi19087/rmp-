@@ -17,8 +17,8 @@ test('article text removes executable markup and preserves separate paragraphs',
  assert.deepEqual(plainParagraphs('<p>প্রথম &amp; দ্বিতীয়</p><script>alert(1)</script><p>শেষ<br>লাইন</p>'),['প্রথম & দ্বিতীয়','শেষ','লাইন']);
 });
 test('safeArticleHtml preserves safe formatting tags and strips scripts and attributes',()=>{
- const html=safeArticleHtml('<p onclick="x()"><strong style="color:red">বোল্ড</strong> ও <em>ইটালিক</em></p><script>alert(1)</script>');
- assert.equal(html,'<p><strong>বোল্ড</strong> ও <em>ইটালিক</em></p>');
+ const html=safeArticleHtml('<p onclick="x()" style="text-align: justify; background:url(javascript:1)"><strong style="color:#dc2626">বোল্ড</strong> ও <span style="color: rgb(11, 37, 69)">রঙিন</span> ও <em>ইটালিক</em></p><script>alert(1)</script>');
+ assert.equal(html,'<p style="text-align:justify"><strong style="color:#dc2626">বোল্ড</strong> ও <span style="color:rgb(11, 37, 69)">রঙিন</span> ও <em>ইটালিক</em></p>');
  assert.equal(safeArticleHtml('প্রথম অনুচ্ছেদ\n\nদ্বিতীয় অনুচ্ছেদ'),'<p>প্রথম অনুচ্ছেদ</p><p>দ্বিতীয় অনুচ্ছেদ</p>');
 });
 test('normalization preserves real AI and audio output without inventing content',()=>{

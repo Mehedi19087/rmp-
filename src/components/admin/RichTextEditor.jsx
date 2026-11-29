@@ -3,22 +3,40 @@
 import { useEffect, useRef } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
+import TextAlign from "@tiptap/extension-text-align";
+import { TextStyle } from "@tiptap/extension-text-style";
+import Color from "@tiptap/extension-color";
 import {
   Bold,
   Italic,
   Underline as UnderlineIcon,
+  Strikethrough,
   Heading2,
+  Heading3,
   List,
   ListOrdered,
   Quote,
+  AlignLeft,
+  AlignCenter,
+  AlignRight,
+  AlignJustify,
+  RemoveFormatting,
   Undo2,
   Redo2,
 } from "lucide-react";
 
+const PRESET_COLORS = [
+  { label: "ডিফল্ট (কালো)", value: "#171717" },
+  { label: "লাল", value: "#dc2626" },
+  { label: "নীল", value: "#0b2545" },
+  { label: "সবুজ", value: "#007a6e" },
+  { label: "ধূসর", value: "#525252" },
+];
+
 function toEditorHtml(value = "") {
   const raw = String(value || "").trim();
   if (!raw) return "";
-  if (/<(?:p|div|h[1-6]|ul|ol|li|blockquote|br|strong|b|em|i|u)\b/i.test(raw)) {
+  if (/<(?:p|div|h[1-6]|ul|ol|li|blockquote|br|strong|b|em|i|u|span)\b/i.test(raw)) {
     return raw;
   }
   return raw
@@ -69,6 +87,11 @@ export default function RichTextEditor({
       StarterKit.configure({
         heading: { levels: [2, 3] },
       }),
+      TextStyle,
+      Color,
+      TextAlign.configure({
+        types: ["heading", "paragraph"],
+      }),
     ],
     content: toEditorHtml(value),
     immediatelyRender: false,
@@ -96,6 +119,8 @@ export default function RichTextEditor({
     }
     lastEmittedRef.current = value;
   }, [editor, value]);
+
+  const currentColor = editor?.getAttributes("textStyle")?.color || "#171717";
 
   return (
     <div className="rounded-md border border-neutral-300 bg-white focus-within:ring-2 focus-within:ring-neutral-900 focus-within:border-transparent overflow-hidden">
@@ -131,15 +156,106 @@ export default function RichTextEditor({
           <UnderlineIcon className="w-4 h-4" />
         </ToolbarButton>
 
+        <ToolbarButton
+          active={editor?.isActive("strike")}
+          disabled={!editor}
+          onClick={() => editor?.chain().focus().toggleStrike().run()}
+          title="স্ট্রাইকথ্রু"
+        >
+          <Strikethrough className="w-4 h-4" />
+        </ToolbarButton>
+
+        <span className="w-px h-5 bg-neutral-300 mx-1" aria-hidden="true" />
+
+        {/* Text Color Picker + Quick Swatches */}
+        <label
+          title="টেক্সটের রঙ বাছাই করুন"
+          className="inline-flex items-center gap-1 px-1.5 h-8 rounded hover:bg-neutral-200/80 cursor-pointer text-xs font-semibold text-neutral-700"
+        >
+          <span>A</span>
+          <input
+            type="color"
+            value={currentColor}
+            disabled={!editor}
+            onChange={(e) => editor?.chain().focus().setColor(e.target.value).run()}
+            className="w-5 h-5 p-0 border-0 bg-transparent cursor-pointer"
+            aria-label="টেক্সটের রঙ"
+          />
+        </label>
+
+        <div className="inline-flex items-center gap-1 px-1">
+          {PRESET_COLORS.map((c) => (
+            <button
+              key={c.value}
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => editor?.chain().focus().setColor(c.value).run()}
+              disabled={!editor}
+              title={c.label}
+              aria-label={c.label}
+              className="w-4 h-4 rounded-full border border-neutral-300 cursor-pointer hover:scale-110 transition-transform"
+              style={{ backgroundColor: c.value }}
+            />
+          ))}
+        </div>
+
+        <span className="w-px h-5 bg-neutral-300 mx-1" aria-hidden="true" />
+
+        {/* Text Alignment */}
+        <ToolbarButton
+          active={editor?.isActive({ textAlign: "left" })}
+          disabled={!editor}
+          onClick={() => editor?.chain().focus().setTextAlign("left").run()}
+          title="বামে অ্যালাইন"
+        >
+          <AlignLeft className="w-4 h-4" />
+        </ToolbarButton>
+
+        <ToolbarButton
+          active={editor?.isActive({ textAlign: "center" })}
+          disabled={!editor}
+          onClick={() => editor?.chain().focus().setTextAlign("center").run()}
+          title="মাঝে অ্যালাইন"
+        >
+          <AlignCenter className="w-4 h-4" />
+        </ToolbarButton>
+
+        <ToolbarButton
+          active={editor?.isActive({ textAlign: "right" })}
+          disabled={!editor}
+          onClick={() => editor?.chain().focus().setTextAlign("right").run()}
+          title="ডানে অ্যালাইন"
+        >
+          <AlignRight className="w-4 h-4" />
+        </ToolbarButton>
+
+        <ToolbarButton
+          active={editor?.isActive({ textAlign: "justify" })}
+          disabled={!editor}
+          onClick={() => editor?.chain().focus().setTextAlign("justify").run()}
+          title="জাস্টিফাই (দুই পাশ সমান)"
+        >
+          <AlignJustify className="w-4 h-4" />
+        </ToolbarButton>
+
         <span className="w-px h-5 bg-neutral-300 mx-1" aria-hidden="true" />
 
         <ToolbarButton
           active={editor?.isActive("heading", { level: 2 })}
           disabled={!editor}
           onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()}
-          title="উপ-শিরোনাম"
+          title="বড় উপ-শিরোনাম (H2)"
         >
           <Heading2 className="w-4 h-4" />
+        </ToolbarButton>
+
+        <ToolbarButton
+          active={editor?.isActive("heading", { level: 3 })}
+          disabled={!editor}
+          onClick={() => editor?.chain().focus().toggleHeading({ level: 3 }).run()}
+          title="ছোট উপ-শিরোনাম (H3)"
+        >
+          <Heading3 className="w-4 h-4" />
         </ToolbarButton>
 
         <ToolbarButton
@@ -167,6 +283,14 @@ export default function RichTextEditor({
           title="উদ্ধৃতি"
         >
           <Quote className="w-4 h-4" />
+        </ToolbarButton>
+
+        <ToolbarButton
+          disabled={!editor}
+          onClick={() => editor?.chain().focus().unsetAllMarks().clearNodes().run()}
+          title="ফরম্যাটিং মুছুন"
+        >
+          <RemoveFormatting className="w-4 h-4" />
         </ToolbarButton>
 
         <span className="w-px h-5 bg-neutral-300 mx-1" aria-hidden="true" />

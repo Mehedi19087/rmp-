@@ -1,6 +1,7 @@
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import { AdSlot } from "@/components/common/NewsElements";
+import { getEditorialBoard } from "@/lib/news";
 import { notFound } from "next/navigation";
 
 const pages = {
@@ -58,14 +59,29 @@ export default async function Info({ params }) {
   const { section } = await params;
   const p = pages[section];
   if (!p) notFound();
+
+  let paragraphs = p.paragraphs;
+  if (section === "about") {
+    const board = await getEditorialBoard();
+    if (board.length > 0) {
+      paragraphs = [
+        p.paragraphs[0],
+        ...board.map((m) => {
+          const details = [m.title, m.extra, m.org].filter(Boolean).join(", ");
+          return `${m.role}: ${m.name}${details ? ` — ${details}` : ""}।`;
+        }),
+      ];
+    }
+  }
+
   return (
     <>
       <Header />
       <AdSlot />
       <main className="site-width info-page journal-category">
         <h1>{p.title}</h1>
-        {p.paragraphs.map((t) => (
-          <p key={t}>{t}</p>
+        {paragraphs.map((t, idx) => (
+          <p key={idx}>{t}</p>
         ))}
       </main>
       <Footer />

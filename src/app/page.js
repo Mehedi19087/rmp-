@@ -11,9 +11,18 @@ import { isHomeCategory } from "@/lib/navigation";
 
 export default async function Home() {
   const { articles, categories, error } = await getNewsDataset();
-  const homeCategories = categories.filter((c) => isHomeCategory(c.slug));
+  const homeCategories = categories
+    .filter((c) => isHomeCategory(c.slug))
+    .map((category) => ({
+      category,
+      stories: articles.filter((a) => a.category === category.slug).slice(0, 5),
+    }))
+    .filter(({ stories }) => stories.length > 0);
   const lead = articles.find((a) => a.image) || articles[0];
   const rest = articles.filter((a) => a.id !== lead?.id);
+  const useCompactMiddle = rest.length > 0 && rest.length <= 4;
+  const gridStories = useCompactMiddle ? [] : rest.slice(0, 6);
+  const leadFollowups = useCompactMiddle ? [] : rest.slice(6, 8);
 
   return (
     <>
@@ -33,74 +42,71 @@ export default async function Home() {
         )}
 
         {articles.length > 0 && (
-          <div className="journal-front">
+          <div className={`journal-front${rest.length === 0 ? " journal-front-solo" : ""}`}>
             <div className="journal-front-lead">
               <EditorialStory story={lead} variant="lead" summary priority />
-              {rest.slice(6, 8).map((a) => (
+              {leadFollowups.map((a) => (
                 <EditorialStory key={a.id} story={a} variant="horizontal" />
               ))}
             </div>
-            <div className="journal-front-grid">
-              {rest.slice(0, 6).map((a) => (
-                <EditorialStory key={a.id} story={a} />
-              ))}
-            </div>
+            {useCompactMiddle ? (
+              <div className="journal-front-stack">
+                {rest.map((a) => (
+                  <EditorialStory key={a.id} story={a} variant="horizontal" />
+                ))}
+              </div>
+            ) : gridStories.length > 0 ? (
+              <div className="journal-front-grid">
+                {gridStories.map((a) => (
+                  <EditorialStory key={a.id} story={a} />
+                ))}
+              </div>
+            ) : null}
             <NewsSidebar articles={articles} categories={categories} />
           </div>
         )}
 
-        {homeCategories.map((category) => {
-          const stories = articles
-            .filter((a) => a.category === category.slug)
-            .slice(0, 5);
-          return (
-            <section
-              key={category.slug}
-              id={`section-${category.slug}`}
-              className="journal-section"
-              data-category={category.slug}
-            >
-              <div className="journal-section-heading">
-                <h2>
-                  <Link href={`/category/${category.slug}`}>
-                    {category.name} <span>›</span>
-                  </Link>
-                </h2>
+        {homeCategories.map(({ category, stories }) => (
+          <section
+            key={category.slug}
+            id={`section-${category.slug}`}
+            className="journal-section"
+            data-category={category.slug}
+          >
+            <div className="journal-section-heading">
+              <h2>
                 <Link href={`/category/${category.slug}`}>
-                  সব খবর <span>→</span>
+                  {category.name} <span>›</span>
                 </Link>
-              </div>
-              {stories.length ? (
-                <div
-                  className={`journal-section-grid${
-                    stories.length === 1
-                      ? " journal-section-single"
-                      : stories.length === 2
-                      ? " journal-section-pair"
-                      : ""
-                  }`}
-                >
-                  <EditorialStory story={stories[0]} variant="feature" summary />
-                  {stories.length > 1 && (
-                    <div className="journal-section-rest">
-                      {stories.slice(1).map((a) => (
-                        <EditorialStory
-                          key={a.id}
-                          story={a}
-                          variant="horizontal"
-                        />
-                      ))}
-                    </div>
-                  )}
+              </h2>
+              <Link href={`/category/${category.slug}`}>
+                সব খবর <span>→</span>
+              </Link>
+            </div>
+            <div
+              className={`journal-section-grid${
+                stories.length === 1
+                  ? " journal-section-single"
+                  : stories.length === 2
+                  ? " journal-section-pair"
+                  : ""
+              }`}
+            >
+              <EditorialStory story={stories[0]} variant="feature" summary />
+              {stories.length > 1 && (
+                <div className="journal-section-rest">
+                  {stories.slice(1).map((a) => (
+                    <EditorialStory
+                      key={a.id}
+                      story={a}
+                      variant="horizontal"
+                    />
+                  ))}
                 </div>
-              ) : (
-                <p className="journal-section-empty">
-                  এই বিভাগে নতুন সংবাদ প্রকাশ হলে এখানে দেখতে পাবেন।
-                </p>
               )}
-            </section>
-          );
-        })}
+            </div>
+          </section>
+        ))}
 
         {/* Photo & Video Gallery Highlights */}
         <section className="rmp-media-strip" aria-label="ফটো ও ভিডিও গ্যালারী">

@@ -24,6 +24,8 @@ const ALLOWED_ARTICLE_TAGS = new Set([
   "em",
   "i",
   "u",
+  "s",
+  "span",
   "ul",
   "ol",
   "li",
@@ -31,6 +33,30 @@ const ALLOWED_ARTICLE_TAGS = new Set([
   "h3",
   "blockquote",
 ]);
+
+const ALIGNABLE_TAGS = new Set(["p", "h2", "h3", "blockquote", "li"]);
+const SAFE_COLOR_RE = /^(?:#[0-9a-f]{3,6}|rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\))$/i;
+const SAFE_ALIGN_RE = /^(?:left|center|right|justify)$/i;
+
+function extractSafeStyle(tag, rawAttrs = "") {
+  const styleMatch = rawAttrs.match(/\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+  if (!styleMatch) return "";
+  const rawStyle = styleMatch[1] ?? styleMatch[2] ?? "";
+  const safeParts = [];
+
+  for (const decl of rawStyle.split(";")) {
+    const colon = decl.indexOf(":");
+    if (colon < 0) continue;
+    const prop = decl.slice(0, colon).trim().toLowerCase();
+    const val = decl.slice(colon + 1).trim();
+    if (prop === "color" && SAFE_COLOR_RE.test(val)) {
+      safeParts.push(`color:${val}`);
+    } else if (prop === "text-align" && ALIGNABLE_TAGS.has(tag) && SAFE_ALIGN_RE.test(val)) {
+      safeParts.push(`text-align:${val.toLowerCase()}`);
+    }
+  }
+  return safeParts.length > 0 ? ` style="${safeParts.join(";")}"` : "";
+}
 
 export function safeArticleHtml(value = "") {
   const cleaned = String(value || "")
@@ -50,12 +76,14 @@ export function safeArticleHtml(value = "") {
       .join("");
   }
 
-  return normalized.replace(/<\/?([a-z0-9]+)(?:\s[^>]*)?\/?>/gi, (match, rawTag) => {
+  return normalized.replace(/<\/?([a-z0-9]+)(\s[^>]*)?\/?>/gi, (match, rawTag, rawAttrs = "") => {
     const tag = rawTag.toLowerCase();
     if (!ALLOWED_ARTICLE_TAGS.has(tag)) return "";
     if (tag === "br") return "<br />";
     const isClosing = match.startsWith("</");
-    return isClosing ? `</${tag}>` : `<${tag}>`;
+    if (isClosing) return `</${tag}>`;
+    const safeStyle = extractSafeStyle(tag, rawAttrs);
+    return `<${tag}${safeStyle}>`;
   });
 }
 
