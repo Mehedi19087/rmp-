@@ -1,12 +1,12 @@
+import PageMetadata from "@/components/common/PageMetadata";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import NewsState from "@/components/news/NewsState";
 
-export const metadata = { title: "English edition | RMP Online News" };
-
 export default function English() {
   return (
     <>
+      <PageMetadata title="English edition | RMP Online News" />
       <Header english />
       <main className="site-width journal-category" lang="en">
         <div className="journal-page-heading">

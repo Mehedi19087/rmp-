@@ -1,6 +1,5 @@
-"use client";
 
-import Link from "next/link";
+import Link from "@/components/common/Link";
 import { Zap } from "lucide-react";
 import { useNews } from "@/components/news/NewsProvider";
 

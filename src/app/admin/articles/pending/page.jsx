@@ -1,6 +1,5 @@
-"use client";
 
-import Link from "next/link";
+import Link from "@/components/common/Link";
 import { useEffect, useState } from "react";
 import { CheckCircle2, XCircle, RotateCcw, RefreshCw, Eye } from "lucide-react";
 import { AdminLayout, PageHeader } from "@/components/admin/AdminLayout.jsx";

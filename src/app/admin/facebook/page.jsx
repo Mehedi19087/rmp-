@@ -1,6 +1,5 @@
-"use client";
 
-import Link from "next/link";
+import Link from "@/components/common/Link";
 import { useCallback, useEffect, useState } from "react";
 import {
   Share2,

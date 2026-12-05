@@ -1,7 +1,6 @@
-"use client";
 
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import Link from "@/components/common/Link";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
@@ -19,7 +18,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { FacebookIcon } from "@/components/common/SocialIcons.jsx";
-import { AdminAuthProvider, useAdminAuth } from "@/lib/admin-auth.js";
+import { useAdminAuth } from "@/lib/admin-auth.jsx";
 import { clearTokens, isOwnerRole } from "@/lib/api-client.js";
 
 const BASE_NAV = [
@@ -56,15 +55,15 @@ function getRoleLabel(role) {
 
 function AdminShell({ children }) {
   const { user, loading, logout } = useAdminAuth();
-  const router = useRouter();
-  const pathname = usePathname();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) {
-      router.push("/admin/login");
+      navigate("/admin/login");
     }
-  }, [loading, user, router]);
+  }, [loading, user, navigate]);
 
   if (loading || !user) {
     return (
@@ -77,7 +76,7 @@ function AdminShell({ children }) {
   const handleLogout = async () => {
     await logout();
     clearTokens();
-    router.push("/admin/login");
+    navigate("/admin/login");
   };
 
   const navItems = [

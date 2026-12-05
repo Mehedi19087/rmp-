@@ -1,11 +1,10 @@
-"use client";
 
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import Link from "@/components/common/Link";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { AdminLayout, PageHeader } from "@/components/admin/AdminLayout.jsx";
 import { articlesApi, isEditorRole, isOwnerRole } from "@/lib/api-client.js";
-import { useAdminAuth } from "@/lib/admin-auth.js";
+import { useAdminAuth } from "@/lib/admin-auth.jsx";
 import { Button, Input, Badge, Dialog } from "@/components/admin/ui.jsx";
 import {
   FilePlus2,
@@ -44,8 +43,8 @@ function statusBadge(status) {
 }
 
 function ArticlesContent() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const currentStatus = searchParams.get("status") || "ALL";
   const { user } = useAdminAuth();
 
@@ -82,7 +81,7 @@ function ArticlesContent() {
     const params = new URLSearchParams(searchParams);
     if (status === "ALL") params.delete("status");
     else params.set("status", status);
-    router.push(`/admin/articles?${params.toString()}`);
+    navigate(`/admin/articles?${params.toString()}`);
   };
 
   const handleDelete = async (slug) => {

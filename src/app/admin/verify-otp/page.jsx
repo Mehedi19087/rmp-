@@ -1,16 +1,15 @@
-"use client";
 
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import Link from "@/components/common/Link";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Suspense, useState } from "react";
 import { authApi, ApiError } from "@/lib/api-client.js";
-import { useAdminAuth } from "@/lib/admin-auth.js";
+import { useAdminAuth } from "@/lib/admin-auth.jsx";
 import { Button, Input, Label } from "@/components/admin/ui.jsx";
 
 function VerifyOtpContent() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const { setSession } = useAdminAuth();
-  const searchParams = useSearchParams();
+  const [searchParams] = useSearchParams();
   const [email, setEmail] = useState(searchParams.get("email") || "");
   const [otp, setOtp] = useState("");
   const [loading, setLoading] = useState(false);
@@ -29,7 +28,7 @@ function VerifyOtpContent() {
         first_name: res.user.first_name,
         last_name: res.user.last_name,
       });
-      router.push("/admin/dashboard");
+      navigate("/admin/dashboard");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "OTP যাচাই ব্যর্থ হয়েছে");
     } finally {

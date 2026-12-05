@@ -1,5 +1,4 @@
-"use client";
-import Link from "next/link";
+import Link from "@/components/common/Link";
 import { Newspaper, RefreshCw } from "lucide-react";
 
 export default function NewsState({error = false, title}) {

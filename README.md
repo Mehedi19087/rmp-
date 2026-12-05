@@ -1,6 +1,6 @@
 # RMP Online News — রাজশাহী মেট্রোপলিটন পুলিশ অনলাইন নিউজ পোর্টাল
 
-A modern Next.js and Tailwind CSS frontend for the Rajshahi Metropolitan Police (RMP) Online News Portal.
+A modern Vite, React, and Tailwind CSS frontend for the Rajshahi Metropolitan Police (RMP) Online News Portal.
 
 ## Features
 
@@ -20,6 +20,14 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+## Deploy on Vercel
+
+`npm run build` creates the static site in `dist/`. The checked-in `vercel.json` selects Vite, serves the React app at the existing public and admin URLs, and forwards the existing public `/api/news/*` reads and tracking calls to Django through Vercel routing. The frontend deployment uses no Vercel Functions.
+
+The browser loads live news from Django and uses the existing admin API and authentication. Keep the two public settings in `.env.example` when deploying the RMP tenant. If you point the frontend at a different Django instance or tenant, update the API rewrite destinations and `X-Tenant-Slug` in `vercel.json` as well. For local production-style testing, run `npm run build` and then `npm start`.
+
+Page titles and article metadata are populated when React loads the route. Crawlers that read only the initial HTML will see the site's default title and description.
 
 ## Verification Commands
 

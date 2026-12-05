@@ -1,16 +1,16 @@
-import Link from "next/link";
+import Link from "@/components/common/Link";
 import { Camera, PlayCircle } from "lucide-react";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import { AdSlot } from "@/components/common/NewsElements";
-import { getNewsDataset } from "@/lib/news";
+import { useNews } from "@/components/news/NewsProvider";
 import EditorialStory from "@/components/news/EditorialStory";
 import NewsSidebar from "@/components/news/NewsSidebar";
 import NewsState from "@/components/news/NewsState";
 import { isHomeCategory } from "@/lib/navigation";
 
-export default async function Home() {
-  const { articles, categories, error } = await getNewsDataset();
+export default function Home() {
+  const { articles, categories, error } = useNews();
   const homeCategories = categories
     .filter((c) => isHomeCategory(c.slug))
     .map((category) => ({

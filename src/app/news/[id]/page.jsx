@@ -1,11 +1,14 @@
-import Link from "next/link";
+import Link from "@/components/common/Link";
 import { decodeSegment } from "@/lib/news-format";
-import { notFound } from "next/navigation";
+import { useLoaderData } from "react-router-dom";
+import PageMetadata from "@/components/common/PageMetadata";
+import { useNews } from "@/components/news/NewsProvider";
+import NotFound from "../../not-found";
 import { BookOpen, Calendar, Clock, Eye, User } from "lucide-react";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import ArticleTools from "@/components/ArticleTools";
-import { getNewsDataset, getArticle } from "@/lib/news";
+import { getArticle } from "@/lib/news";
 import ArticleReader from "@/components/news/ArticleReader";
 import NewsState from "@/components/news/NewsState";
 import PublicAd from "@/components/news/PublicAd";
@@ -13,58 +16,26 @@ import NewsSidebar from "@/components/news/NewsSidebar";
 import EditorialStory from "@/components/news/EditorialStory";
 import VideoPlayer from "@/components/news/VideoPlayer";
 
-export async function generateMetadata({params}) {
-  const id = decodeSegment((await params).id);
-  const {article} = await getArticle(id);
-  const title = article?.title
-    ? `${article.title} | RMP Online News`
-    : "সংবাদ পাওয়া যায়নি | RMP Online News";
-  const description =
-    article?.subtitle ||
-    article?.aiSummary ||
-    (article?.content?.[0] ? article.content[0].slice(0, 160) : "রাজশাহী মেট্রোপলিটন পুলিশ অনলাইন নিউজ পোর্টাল");
-  const articleUrl = `https://news.rmp.gov.bd/news/${encodeURIComponent(id)}`;
-  const imageUrl = article?.image || "https://news.rmp.gov.bd/images/rmp-logo.png";
-
-  return {
-    title,
-    description,
-    openGraph: {
-      title,
-      description,
-      url: articleUrl,
-      siteName: "RMP Online News",
-      type: "article",
-      images: [
-        {
-          url: imageUrl,
-          secureUrl: imageUrl,
-          width: 1200,
-          height: 650,
-          alt: article?.title || "RMP Online News",
-          type: "image/jpeg",
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: [imageUrl],
-    },
-    alternates: {
-      canonical: articleUrl,
-    },
-  };
+export async function loadArticle({ params, request }) {
+  const id = decodeSegment(params.id);
+  return { id, ...await getArticle(id, request.signal) };
 }
-export default async function Article({params}) {
-  const id = decodeSegment((await params).id);
-  const [{article,error,notFound:missing},{articles,categories}] = await Promise.all([getArticle(id),getNewsDataset()]);
-  if(missing) notFound();
-  if(error || !article) return <><Header/><main className="site-width"><NewsState error/></main><Footer/></>;
+
+export default function Article() {
+  const { id, article, error, notFound: missing } = useLoaderData();
+  const { articles, categories } = useNews();
+  const metadata = <PageMetadata
+    title={article ? `${article.title} | RMP Online News` : "সংবাদ পাওয়া যায়নি | RMP Online News"}
+    description={article?.subtitle || article?.aiSummary || article?.content?.[0]?.slice(0, 160) || "রাজশাহী মেট্রোপলিটন পুলিশ অনলাইন নিউজ পোর্টাল"}
+    articleUrl={`https://news.rmp.gov.bd/news/${encodeURIComponent(id)}`}
+    imageUrl={new URL(article?.image || "/images/rmp-logo.png", "https://news.rmp.gov.bd").href}
+    imageAlt={article?.title || "RMP Online News"}
+  />;
+  if (missing) return <>{metadata}<NotFound /></>;
+  if (error || !article) return <>{metadata}<Header/><main className="site-width"><NewsState error/></main><Footer/></>;
   const related=articles.filter((a)=>a.id!==id && a.category===article.category).slice(0,3);
   const minutes=Math.max(1,Math.ceil(article.content.join(" ").split(/\s+/).length/180));
-  return <><Header/><PublicAd slot="BANNER_TOP"/><main className="site-width journal-article">
+  return <>{metadata}<Header/><PublicAd slot="BANNER_TOP"/><main className="site-width journal-article">
     <nav className="journal-breadcrumb" aria-label="পাতার অবস্থান"><Link href="/">প্রচ্ছদ</Link><span>›</span><Link href={`/category/${article.category}`}>{article.categoryLabel}</Link><span>›</span><span>সংবাদ</span></nav>
     <div className="journal-article-layout"><article className="journal-article-main">
     <div className="rmp-print-header" aria-hidden="true">

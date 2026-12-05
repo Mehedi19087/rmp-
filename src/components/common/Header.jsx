@@ -1,8 +1,7 @@
-"use client";
 
 import { useEffect, useState, useRef } from "react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import Link from "@/components/common/Link";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   Calendar,
   ChevronDown,
@@ -37,8 +36,8 @@ export default function Header({ english = false }) {
   const [moreOpen, setMoreOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [darkMode, setDarkMode] = useState(false);
-  const router = useRouter();
-  const pathname = usePathname();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
   const closeRef = useRef(null);
   const moreRef = useRef(null);
   const navMainRef = useRef(null);
@@ -189,7 +188,7 @@ export default function Header({ english = false }) {
     e.preventDefault();
     if (!query.trim()) return;
     setPanel(null);
-    router.push(`/archive?q=${encodeURIComponent(query.trim())}`);
+    navigate(`/archive?q=${encodeURIComponent(query.trim())}`);
   }
 
   return (

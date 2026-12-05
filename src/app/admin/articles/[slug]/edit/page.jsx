@@ -1,11 +1,10 @@
-"use client";
 
-import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import Link from "@/components/common/Link";
+import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { AdminLayout, PageHeader } from "@/components/admin/AdminLayout.jsx";
 import { isEditorRole, articlesApi, categoriesApi } from "@/lib/api-client.js";
-import { useAdminAuth } from "@/lib/admin-auth.js";
+import { useAdminAuth } from "@/lib/admin-auth.jsx";
 import { Button, Input, Label, Textarea, Select, Switch } from "@/components/admin/ui.jsx";
 import RichTextEditor from "@/components/admin/RichTextEditor.jsx";
 import { plainParagraphs } from "@/lib/news-format.js";
@@ -18,7 +17,7 @@ const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 export default function EditArticlePage() {
   const params = useParams();
   const slug = params?.slug ? decodeURIComponent(params.slug) : "";
-  const router = useRouter();
+  const navigate = useNavigate();
   const { user } = useAdminAuth();
 
   const [article, setArticle] = useState(null);
@@ -126,7 +125,7 @@ export default function EditArticlePage() {
 
       setSuccess(true);
       setTimeout(() => {
-        router.push("/admin/articles");
+        navigate("/admin/articles");
       }, 1200);
     } catch (err) {
       setError(err.message || "সংবাদ আপডেট ব্যর্থ হয়েছে");

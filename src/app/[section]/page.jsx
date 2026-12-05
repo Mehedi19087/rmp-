@@ -1,8 +1,10 @@
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import { AdSlot } from "@/components/common/NewsElements";
-import { getEditorialBoard } from "@/lib/news";
-import { notFound } from "next/navigation";
+import { useParams } from "react-router-dom";
+import { useNews } from "@/components/news/NewsProvider";
+import PageMetadata from "@/components/common/PageMetadata";
+import NotFound from "../not-found";
 
 const pages = {
   about: {
@@ -44,25 +46,14 @@ const pages = {
   },
 };
 
-export function generateStaticParams() {
-  return Object.keys(pages).map((section) => ({ section }));
-}
-
-export async function generateMetadata({ params }) {
-  const { section } = await params;
-  return {
-    title: `${pages[section]?.title || "পৃষ্ঠা পাওয়া যায়নি"} | RMP Online News`,
-  };
-}
-
-export default async function Info({ params }) {
-  const { section } = await params;
-  const p = pages[section];
-  if (!p) notFound();
+export default function Info() {
+  const { section } = useParams();
+  const { editorialBoard: board } = useNews();
+  const p = Object.hasOwn(pages, section) ? pages[section] : null;
+  if (!p) return <NotFound />;
 
   let paragraphs = p.paragraphs;
   if (section === "about") {
-    const board = await getEditorialBoard();
     if (board.length > 0) {
       paragraphs = [
         p.paragraphs[0],
@@ -76,6 +67,7 @@ export default async function Info({ params }) {
 
   return (
     <>
+      <PageMetadata title={`${p.title} | RMP Online News`} />
       <Header />
       <AdSlot />
       <main className="site-width info-page journal-category">

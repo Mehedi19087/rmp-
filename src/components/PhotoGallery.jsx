@@ -1,4 +1,3 @@
-"use client";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { useEffect } from "react";

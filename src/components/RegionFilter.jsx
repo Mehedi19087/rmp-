@@ -1,18 +1,17 @@
-"use client";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "react-router-dom";
 import { divisions } from "@/data/locations";
 export default function RegionFilter() {
   const [division, setDivision] = useState("");
   const [district, setDistrict] = useState("");
-  const router = useRouter();
+  const navigate = useNavigate();
   const selected = divisions.find((d) => d.name === division);
   return (
     <form
       className="region-filter"
       onSubmit={(e) => {
         e.preventDefault();
-        router.push(
+        navigate(
           `/category/samagrabangladesh?${new URLSearchParams({ division, district })}`,
         );
       }}

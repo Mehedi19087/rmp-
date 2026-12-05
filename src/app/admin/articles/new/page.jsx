@@ -1,11 +1,10 @@
-"use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/common/Link";
+import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { AdminLayout, PageHeader } from "@/components/admin/AdminLayout.jsx";
 import { isEditorRole, articlesApi, categoriesApi } from "@/lib/api-client.js";
-import { useAdminAuth } from "@/lib/admin-auth.js";
+import { useAdminAuth } from "@/lib/admin-auth.jsx";
 import { Button, Input, Label, Textarea, Select, Switch } from "@/components/admin/ui.jsx";
 import RichTextEditor from "@/components/admin/RichTextEditor.jsx";
 import { plainParagraphs } from "@/lib/news-format.js";
@@ -16,7 +15,7 @@ const MAX_IMAGE_SIZE = 8 * 1024 * 1024;
 const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export default function NewArticlePage() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const { user } = useAdminAuth();
   const [cats, setCats] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -113,7 +112,7 @@ export default function NewArticlePage() {
 
       await articlesApi.createWithImage(form);
 
-      router.push(`/admin/articles?status=${targetStatus}`);
+      navigate(`/admin/articles?status=${targetStatus}`);
     } catch (err) {
       setError(err.message || "পোস্ট তৈরি ব্যর্থ হয়েছে");
     } finally {

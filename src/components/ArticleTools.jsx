@@ -1,4 +1,3 @@
-"use client";
 import { useState, useSyncExternalStore } from "react";
 import { Share2, Printer, Bookmark, Check, Minus, Plus } from "lucide-react";
 import { FacebookIcon, TwitterIcon, WhatsAppIcon } from "./common/SocialIcons";

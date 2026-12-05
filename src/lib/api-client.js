@@ -1,16 +1,8 @@
-// Admin REST API client for RMP Online News.
-// Works with process.env.NEWS_API_BASE_URL and process.env.NEWS_TENANT_SLUG.
+import { API_BASE as newsApiBase, TENANT_SLUG as newsTenant } from "./news-config.js";
 
-export const API_BASE = (
-  process.env.NEXT_PUBLIC_NEWS_API_BASE_URL ||
-  process.env.NEWS_API_BASE_URL ||
-  "https://newspaper.167.86.79.144.sslip.io"
-).replace(/\/+$/, "");
-
-export const TENANT_SLUG =
-  process.env.NEXT_PUBLIC_NEWS_TENANT_SLUG ||
-  process.env.NEWS_TENANT_SLUG ||
-  "rmp";
+export const API_BASE = (import.meta.env?.NEXT_PUBLIC_NEWS_API_BASE_URL || newsApiBase)
+  .replace(/\/+$/, "");
+export const TENANT_SLUG = import.meta.env?.NEXT_PUBLIC_NEWS_TENANT_SLUG || newsTenant;
 
 const TOKEN_KEY = "rmp_access_token";
 const REFRESH_KEY = "rmp_refresh_token";

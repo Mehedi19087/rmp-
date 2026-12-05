@@ -1,6 +1,5 @@
-"use client";
 
-import Link from "next/link";
+import Link from "@/components/common/Link";
 import { mockNews } from "@/data/mockNews";
 import { Quote, Feather } from "lucide-react";
 

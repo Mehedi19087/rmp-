@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/Link";
 
 export default function EditorialStory({story, variant = "card", summary = false, priority = false}) {
   if (!story) return null;

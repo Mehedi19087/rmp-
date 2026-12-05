@@ -1,4 +1,3 @@
-"use client";
 
 import { useEffect, useState } from "react";
 import { Trash2, Pencil, Plus, X, RefreshCw } from "lucide-react";

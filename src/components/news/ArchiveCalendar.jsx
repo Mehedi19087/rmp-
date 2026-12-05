@@ -1,5 +1,4 @@
-"use client";
-import Link from "next/link";
+import Link from "@/components/common/Link";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { publicationDate } from "@/lib/news-format";

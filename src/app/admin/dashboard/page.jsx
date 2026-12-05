@@ -1,10 +1,9 @@
-"use client";
 
-import Link from "next/link";
+import Link from "@/components/common/Link";
 import { useEffect, useState } from "react";
 import { AdminLayout, PageHeader } from "@/components/admin/AdminLayout.jsx";
 import { analyticsApi, isEditorRole } from "@/lib/api-client.js";
-import { useAdminAuth } from "@/lib/admin-auth.js";
+import { useAdminAuth } from "@/lib/admin-auth.jsx";
 import { Button, Card, CardContent } from "@/components/admin/ui.jsx";
 import {
   FilePlus2,

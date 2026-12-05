@@ -1,4 +1,3 @@
-"use client";
 import { createContext, useContext } from "react";
 
 const NewsContext = createContext({categories: [], articles: [], error: false});

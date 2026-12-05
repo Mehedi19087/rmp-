@@ -1,18 +1,16 @@
-import { cache } from "react";
 import { normalizeArticle, decodeSegment, formatBengaliCalendarDate } from "./news-format.js";
 import { categoryOrder, DEFAULT_RMP_CATEGORIES } from "./navigation.js";
 
-export const API_BASE = (
-  process.env.NEWS_API_BASE_URL || "https://newspaper.167.86.79.144.sslip.io"
-).replace(/\/+$/, "");
-export const TENANT_SLUG = process.env.NEWS_TENANT_SLUG || "rmp";
+import { API_BASE, TENANT_SLUG } from "./news-config.js";
 
 export async function newsRequest(path, options = {}) {
   const response = await fetch(`${API_BASE}/api/news/${path}`, {
     ...options,
     headers: { "X-Tenant-Slug": TENANT_SLUG, ...options.headers },
     cache: "no-store",
-    signal: options.signal || AbortSignal.timeout(12000),
+    signal: options.signal
+      ? AbortSignal.any([options.signal, AbortSignal.timeout(12000)])
+      : AbortSignal.timeout(12000),
   });
   if (!response.ok) {
     const error = new Error(`News request failed (${response.status})`);
@@ -22,22 +20,22 @@ export async function newsRequest(path, options = {}) {
   return response.status === 204 ? null : response.json();
 }
 
-async function list(path) {
-  let data = await newsRequest(path);
+async function list(path, signal) {
+  let data = await newsRequest(path, { signal });
   const rows = Array.isArray(data) ? data : data.results || [];
   const visited = new Set();
   while (data.next && !visited.has(data.next)) {
     visited.add(data.next);
     const next = new URL(data.next, API_BASE);
     if (next.origin !== new URL(API_BASE).origin || !next.pathname.startsWith("/api/news/")) break;
-    data = await newsRequest(next.pathname.slice("/api/news/".length) + next.search);
+    data = await newsRequest(next.pathname.slice("/api/news/".length) + next.search, { signal });
     rows.push(...(Array.isArray(data) ? data : data.results || []));
   }
   return rows;
 }
 
-export const getNewsDataset = cache(async () => {
-  const results = await Promise.allSettled([list("categories/"), list("articles/")]);
+export async function getNewsDataset(signal) {
+  const results = await Promise.allSettled([list("categories/", signal), list("articles/", signal)]);
   const fetchedCategories =
     results[0].status === "fulfilled"
       ? results[0].value.map((c) => ({
@@ -77,18 +75,18 @@ export const getNewsDataset = cache(async () => {
     bengaliDateLabel: formatBengaliCalendarDate(now),
     error: results.some((r) => r.status === "rejected"),
   };
-});
+}
 
-export const getArticle = cache(async (slug) => {
+export async function getArticle(slug, signal) {
   try {
     return {
-      article: normalizeArticle(await newsRequest(`articles/${encodeURIComponent(decodeSegment(slug))}/`)),
+      article: normalizeArticle(await newsRequest(`articles/${encodeURIComponent(decodeSegment(slug))}/`, { signal })),
       error: false,
     };
   } catch (error) {
     return { article: null, error: error.status !== 404, notFound: error.status === 404 };
   }
-});
+}
 
 export const DEFAULT_EDITORIAL_BOARD = [
   {
@@ -123,9 +121,9 @@ export const DEFAULT_EDITORIAL_BOARD = [
   },
 ];
 
-export const getEditorialBoard = cache(async () => {
+export async function getEditorialBoard(signal) {
   try {
-    const rows = await list("editorial-board/");
+    const rows = await list("editorial-board/", signal);
     if (Array.isArray(rows) && rows.length > 0) {
       return rows;
     }
@@ -133,12 +131,12 @@ export const getEditorialBoard = cache(async () => {
     // Fallback to default board if endpoint is unavailable.
   }
   return [...DEFAULT_EDITORIAL_BOARD];
-});
+}
 
-export const getCategoryArticles = cache(async (slug, district = "") => {
+export async function getCategoryArticles(slug, district = "", signal) {
   const query = new URLSearchParams({ category: slug, ...(district ? { district } : {}) });
   try {
-    const rows = await list(`articles/?${query}`);
+    const rows = await list(`articles/?${query}`, signal);
     return {
       articles: rows.filter((a) => !a.status || a.status === "PUBLISHED").map(normalizeArticle),
       error: false,
@@ -146,4 +144,4 @@ export const getCategoryArticles = cache(async (slug, district = "") => {
   } catch {
     return { articles: [], error: true };
   }
-});
+}

@@ -1,42 +1,47 @@
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import { AdSlot } from "@/components/common/NewsElements";
-import { notFound, redirect } from "next/navigation";
-import Link from "next/link";
+import { Navigate, redirect, useLoaderData, useSearchParams } from "react-router-dom";
+import PageMetadata from "@/components/common/PageMetadata";
+import { useNews } from "@/components/news/NewsProvider";
+import NotFound from "../../not-found";
+import Link from "@/components/common/Link";
 import { decodeSegment } from "@/lib/news-format";
-import { getNewsDataset, getCategoryArticles } from "@/lib/news";
+import { getCategoryArticles } from "@/lib/news";
 import { categoryHref } from "@/lib/navigation";
 import EditorialStory from "@/components/news/EditorialStory";
 import NewsSidebar from "@/components/news/NewsSidebar";
 import NewsState from "@/components/news/NewsState";
 
-export async function generateMetadata({params}) {
-  const slug = decodeSegment((await params).slug);
-  const {categories} = await getNewsDataset();
-  return {title:`${categories.find((c)=>c.slug===slug)?.name || "বিভাগ"} | RMP Online News`};
+export async function loadCategory({ params, request }) {
+  const slug = decodeSegment(params.slug);
+  const destination = categoryHref(slug);
+  if (!destination.startsWith("/category/")) return redirect(destination);
+  const district = new URL(request.url).searchParams.get("district") || "";
+  const [categoryData, districtData] = await Promise.all([
+    slug === "jela-songbad" ? getCategoryArticles(slug, "", request.signal) : null,
+    district ? getCategoryArticles(slug, district, request.signal) : null,
+  ]);
+  return { slug, district, categoryData, districtData };
 }
 
-export default async function CategoryPage({params,searchParams}) {
-  const slug = decodeSegment((await params).slug);
-  const query = await searchParams;
-  const {articles,categories,error} = await getNewsDataset();
-  const destination = categoryHref(slug);
-  if (!destination.startsWith("/category/")) redirect(destination);
+export default function CategoryPage() {
+  const { slug, district, categoryData, districtData } = useLoaderData();
+  const [query] = useSearchParams();
+  const { articles, categories, error } = useNews();
+  const category = categories.find((c) => c.slug === slug);
   const aliases = {sport:"sports",glitz:categories.some((c)=>c.slug==="culture")?"culture":"entertainment",samagrabangladesh:categories.some((c)=>c.slug==="jela-songbad")?"jela-songbad":"country",national:"bangladesh"};
-  if (!categories.some((c)=>c.slug===slug) && categories.some((c)=>c.slug===aliases[slug])) redirect(`/category/${aliases[slug]}`);
-  const category = categories.find((c)=>c.slug===slug);
-  if (!category && !error) notFound();
-  const district = typeof query.district === "string" ? query.district : "";
-  const categoryData = slug === "jela-songbad" ? await getCategoryArticles(slug) : {articles:articles.filter((a)=>a.category===slug),error:false};
-  const all = categoryData.articles;
+  if (!category && categories.some((c) => c.slug === aliases[slug])) return <Navigate to={`/category/${aliases[slug]}`} replace />;
+  const metadata = <PageMetadata title={`${category?.name || "বিভাগ"} | RMP Online News`} />;
+  if (!category && !error) return <>{metadata}<NotFound /></>;
+  const all = categoryData?.articles ?? articles.filter((a) => a.category === slug);
   const districts = [...new Map(all.flatMap((a)=>a.districts).map((d)=>[d.slug,d])).values()];
-  const districtData = district ? await getCategoryArticles(slug,district) : categoryData;
-  const items = districtData.articles;
-  const loadError = error || categoryData.error || districtData.error;
+  const items = districtData?.articles ?? all;
+  const loadError = error || categoryData?.error || districtData?.error;
   const pageCount = Math.ceil(items.length/12);
-  const page = Math.min(Math.max(1,Number(query.page)||1),Math.max(1,pageCount));
+  const page = Math.min(Math.max(1,Number(query.get("page"))||1),Math.max(1,pageCount));
   const feed = items.slice((page-1)*12,page*12);
-  return <><Header/><AdSlot/><main className="site-width journal-category">
+  return <>{metadata}<Header/><AdSlot/><main className="site-width journal-category">
     <nav className="journal-breadcrumb" aria-label="পাতার অবস্থান"><Link href="/">প্রচ্ছদ</Link><span>›</span><span>{category?.name || "বিভাগ"}</span></nav>
     <div className="journal-page-heading"><div><span>বিভাগের সংবাদ</span><h1>{category?.name || "বিভাগ"}</h1></div><p>{items.length.toLocaleString("bn-BD")}টি সংবাদ</p></div>
     {districts.length>0 && <nav className="journal-filters" aria-label="জেলার সংবাদ"><Link aria-current={!district?"page":undefined} href={`/category/${slug}`}>সব জেলা</Link>{districts.map((d)=><Link key={d.slug} aria-current={district===d.slug?"page":undefined} href={`/category/${slug}?district=${encodeURIComponent(d.slug)}`}>{d.name}</Link>)}</nav>}

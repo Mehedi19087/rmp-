@@ -1,14 +1,13 @@
-"use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/common/Link";
+import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { ApiError } from "@/lib/api-client.js";
-import { useAdminAuth } from "@/lib/admin-auth.js";
+import { useAdminAuth } from "@/lib/admin-auth.jsx";
 import { Button, Input, Label } from "@/components/admin/ui.jsx";
 
 export default function AdminLoginPage() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const { login } = useAdminAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -21,7 +20,7 @@ export default function AdminLoginPage() {
     setSubmitting(true);
     try {
       await login(email.trim(), password);
-      router.push("/admin/dashboard");
+      navigate("/admin/dashboard");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "লগইন ব্যর্থ হয়েছে");
     } finally {

@@ -1,4 +1,3 @@
-"use client";
 import { useEffect, useRef, useState } from "react";
 import { Headphones, Play, Pause, Sparkles, ChevronDown, Check, Volume2, RotateCcw } from "lucide-react";
 import { plainParagraphs, safeUrl } from "@/lib/news-format";

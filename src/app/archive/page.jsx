@@ -1,6 +1,5 @@
-"use client";
 import { Suspense, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams } from "react-router-dom";
 import { Search } from "lucide-react";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
@@ -10,7 +9,7 @@ import NewsState from "@/components/news/NewsState";
 import { publicationDate } from "@/lib/news-format";
 function SearchContent({todayOnly = false}) {
   const {articles:mockNews, categories, error} = useNews();
-  const params = useSearchParams();
+  const [params] = useSearchParams();
   const [query, setQuery] = useState(params.get("q") || "");
   const [category, setCategory] = useState("all");
   const [sort, setSort] = useState("newest");
@@ -53,7 +52,7 @@ function SearchContent({todayOnly = false}) {
               ? url.searchParams.set("q", query)
               : url.searchParams.delete("q");
             date ? url.searchParams.set("date", date) : url.searchParams.delete("date");
-            history.replaceState(null, "", url);
+            history.replaceState(history.state, "", url);
             setLimit(10);
           }}
         >
@@ -169,7 +168,7 @@ function SearchContent({todayOnly = false}) {
   );
 }
 function SearchRouteContent({todayOnly}) {
-  const params = useSearchParams();
+  const [params] = useSearchParams();
   return <SearchContent key={`${params.get("q") || ""}|${params.get("date") || ""}|${todayOnly}`} todayOnly={todayOnly}/>;
 }
 export default function Archive({todayOnly = false}) {

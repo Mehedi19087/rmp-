@@ -1,10 +1,9 @@
-"use client";
 
 import { useEffect, useState } from "react";
 import { Users, UserPlus, RefreshCw, CheckCircle2, Shield, AlertCircle } from "lucide-react";
 import { AdminLayout, PageHeader } from "@/components/admin/AdminLayout.jsx";
 import { usersApi, isOwnerRole } from "@/lib/api-client.js";
-import { useAdminAuth } from "@/lib/admin-auth.js";
+import { useAdminAuth } from "@/lib/admin-auth.jsx";
 import { Button, Input, Label, Select, Badge, Dialog } from "@/components/admin/ui.jsx";
 
 const ROLES = [

@@ -1,3 +1,4 @@
+import PageMetadata from "@/components/common/PageMetadata";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import {
@@ -7,19 +8,16 @@ import {
   SectionHeading,
 } from "@/components/common/NewsElements";
 import PhotoGallery from "@/components/PhotoGallery";
-import { getNewsDataset } from "@/lib/news";
+import { useNews } from "@/components/news/NewsProvider";
 import NewsState from "@/components/news/NewsState";
-import Link from "next/link";
-export const metadata = {
-  title: "ফটো গ্যালারী | RMP Online News",
-  description: "রাজশাহী মেট্রোপলিটন পুলিশের সংবাদ ও কার্যক্রমের ফটো গ্যালারী।",
-};
-export default async function PhotoPage() {
-  const {articles:mockNews,error} = await getNewsDataset();
+import Link from "@/components/common/Link";
+export default function PhotoPage() {
+  const {articles:mockNews,error} = useNews();
   const stories = mockNews.filter((n) => n.category === "photostory" && n.image || n.photos?.length);
   const lead = stories[0];
   return (
     <>
+      <PageMetadata title="ফটো গ্যালারী | RMP Online News" description="রাজশাহী মেট্রোপলিটন পুলিশের সংবাদ ও কার্যক্রমের ফটো গ্যালারী।" />
       <Header />
       <AdSlot />
       <main className="site-width">

@@ -1,13 +1,13 @@
-import Link from "next/link";
+import PageMetadata from "@/components/common/PageMetadata";
+import Link from "@/components/common/Link";
 import { Newspaper } from "lucide-react";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 
-export const metadata = { title: "প্রিন্ট সংস্করণ | RMP Online News" };
-
 export default function PrintEdition() {
   return (
     <>
+      <PageMetadata title="প্রিন্ট সংস্করণ | RMP Online News" />
       <Header />
       <main className="site-width journal-category">
         <div className="journal-page-heading">

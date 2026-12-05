@@ -1,14 +1,13 @@
-"use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/common/Link";
+import { useNavigate } from "react-router-dom";
 import { MapPin, Search } from "lucide-react";
 import { divisions } from "@/data/locations";
 import { mockNews } from "@/data/mockNews";
 
 export default function SamagraBangladeshSection() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const [selectedDivision, setSelectedDivision] = useState("");
   const [selectedDistrict, setSelectedDistrict] = useState("");
   const [selectedUpazila, setSelectedUpazila] = useState("");
@@ -24,7 +23,7 @@ export default function SamagraBangladeshSection() {
     if (selectedDivision) params.set("division", selectedDivision);
     if (selectedDistrict) params.set("district", selectedDistrict);
     if (selectedUpazila) params.set("upazila", selectedUpazila);
-    router.push(`/category/samagrabangladesh?${params.toString()}`);
+    navigate(`/category/samagrabangladesh?${params.toString()}`);
   };
 
   const regionalNews = mockNews.filter(

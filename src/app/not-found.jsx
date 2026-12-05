@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/Link";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 export default function NotFound() {

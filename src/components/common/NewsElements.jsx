@@ -1,5 +1,4 @@
-import Link from "next/link";
-import Image from "next/image";
+import Link from "@/components/common/Link";
 import { ChevronRight, Camera, Play } from "lucide-react";
 import PublicAd from "@/components/news/PublicAd";
 
@@ -14,7 +13,7 @@ export function Brand({ english = false, className = "", imgClassName = "" }) {
           : "রাজশাহী মেট্রোপলিটন পুলিশ অনলাইন নিউজ পোর্টাল — প্রথম পাতা"
       }
     >
-      <Image
+      <img
         src="/images/rmp-logo.png"
         alt="রাজশাহী মেট্রোপলিটন পুলিশ অনলাইন নিউজ পোর্টাল"
         width={480}
@@ -22,7 +21,7 @@ export function Brand({ english = false, className = "", imgClassName = "" }) {
         className={
           imgClassName || "h-12 sm:h-14 md:h-16 lg:h-[72px] w-auto object-contain"
         }
-        priority
+        fetchPriority="high"
       />
     </Link>
   );

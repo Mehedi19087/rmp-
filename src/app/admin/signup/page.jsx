@@ -1,13 +1,12 @@
-"use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/common/Link";
+import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { authApi, ApiError } from "@/lib/api-client.js";
 import { Button, Input, Label } from "@/components/admin/ui.jsx";
 
 export default function SignupPage() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -22,7 +21,7 @@ export default function SignupPage() {
     const timeout = window.setTimeout(() => controller.abort(), 30_000);
     try {
       await authApi.signup(email.trim(), password, controller.signal);
-      router.push(`/admin/verify-otp?email=${encodeURIComponent(email.trim())}`);
+      navigate(`/admin/verify-otp?email=${encodeURIComponent(email.trim())}`);
     } catch (err) {
       if (controller.signal.aborted) {
         setError("সার্ভার ৩০ সেকেন্ডের মধ্যে উত্তর দেয়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।");

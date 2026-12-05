@@ -1,7 +1,6 @@
-"use client";
+import { Outlet } from "react-router-dom";
+import { AdminAuthProvider } from "@/lib/admin-auth.jsx";
 
-import { AdminAuthProvider } from "@/lib/admin-auth.js";
-
-export default function AdminRootLayout({ children }) {
-  return <AdminAuthProvider>{children}</AdminAuthProvider>;
+export default function AdminRootLayout() {
+  return <AdminAuthProvider><Outlet /></AdminAuthProvider>;
 }
