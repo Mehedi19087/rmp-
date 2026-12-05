@@ -154,7 +154,7 @@ export default function Footer() {
           </div>
 
           <div className="rmp-footer-copyright">
-            <p>© ২০২৬ রাজশাহী মেট্রোপলিটন পুলিশ (RMP Online News)। সর্বস্বত্ব সংরক্ষিত।</p>
+            <p>© ২০২৬ রাজশাহী মেট্রোপলিটন পুলিশ (RMP Online News Portal)। সর্বস্বত্ব সংরক্ষিত।</p>
             <p className="rmp-footer-sub">অফিসিয়াল অনলাইন নিউজ পোর্টাল • রাজশাহী, বাংলাদেশ</p>
           </div>
         </div>

@@ -42,72 +42,76 @@ export default function Home() {
           />
         )}
 
-        {articles.length > 0 && (
-          <div className={`journal-front${rest.length === 0 ? " journal-front-solo" : ""}`}>
-            <div className="journal-front-lead">
-              <EditorialStory story={lead} variant="lead" summary priority />
-              {leadFollowups.map((a) => (
-                <EditorialStory key={a.id} story={a} variant="horizontal" />
-              ))}
-            </div>
-            {useCompactMiddle ? (
-              <div className="journal-front-stack">
-                {rest.map((a) => (
-                  <EditorialStory key={a.id} story={a} variant="horizontal" />
-                ))}
-              </div>
-            ) : gridStories.length > 0 ? (
-              <div className="journal-front-grid">
-                {gridStories.map((a) => (
-                  <EditorialStory key={a.id} story={a} />
-                ))}
-              </div>
-            ) : null}
-            <NewsSidebar articles={articles} categories={categories} />
-          </div>
-        )}
-
-        {homeCategories.map(({ category, stories }) => (
-          <section
-            key={category.slug}
-            id={`section-${category.slug}`}
-            className="journal-section"
-            data-category={category.slug}
-          >
-            <div className="journal-section-heading">
-              <h2>
-                <Link href={`/category/${category.slug}`}>
-                  {category.name} <span>›</span>
-                </Link>
-              </h2>
-              <Link href={`/category/${category.slug}`}>
-                সব খবর <span>→</span>
-              </Link>
-            </div>
-            <div
-              className={`journal-section-grid${
-                stories.length === 1
-                  ? " journal-section-single"
-                  : stories.length === 2
-                  ? " journal-section-pair"
-                  : ""
-              }`}
-            >
-              <EditorialStory story={stories[0]} variant="feature" summary />
-              {stories.length > 1 && (
-                <div className="journal-section-rest">
-                  {stories.slice(1).map((a) => (
-                    <EditorialStory
-                      key={a.id}
-                      story={a}
-                      variant="horizontal"
-                    />
+        <div className="journal-home-layout">
+          <div>
+            {articles.length > 0 && (
+              <div className="journal-front">
+                <div className="journal-front-lead">
+                  <EditorialStory story={lead} variant="lead" summary priority />
+                  {leadFollowups.map((a) => (
+                    <EditorialStory key={a.id} story={a} variant="horizontal" />
                   ))}
                 </div>
-              )}
-            </div>
-          </section>
-        ))}
+                {useCompactMiddle ? (
+                  <div className="journal-front-stack">
+                    {rest.map((a) => (
+                      <EditorialStory key={a.id} story={a} variant="horizontal" />
+                    ))}
+                  </div>
+                ) : gridStories.length > 0 ? (
+                  <div className="journal-front-grid">
+                    {gridStories.map((a) => (
+                      <EditorialStory key={a.id} story={a} />
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            )}
+
+            {homeCategories.map(({ category, stories }) => (
+              <section
+                key={category.slug}
+                id={`section-${category.slug}`}
+                className="journal-section"
+                data-category={category.slug}
+              >
+                <div className="journal-section-heading">
+                  <h2>
+                    <Link href={`/category/${category.slug}`}>
+                      {category.name} <span>›</span>
+                    </Link>
+                  </h2>
+                  <Link href={`/category/${category.slug}`}>
+                    সব খবর <span>→</span>
+                  </Link>
+                </div>
+                <div
+                  className={`journal-section-grid${
+                    stories.length === 1
+                      ? " journal-section-single"
+                      : stories.length === 2
+                      ? " journal-section-pair"
+                      : ""
+                  }`}
+                >
+                  <EditorialStory story={stories[0]} variant="feature" summary />
+                  {stories.length > 1 && (
+                    <div className="journal-section-rest">
+                      {stories.slice(1).map((a) => (
+                        <EditorialStory
+                          key={a.id}
+                          story={a}
+                          variant="horizontal"
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </section>
+            ))}
+          </div>
+          {articles.length > 0 && <NewsSidebar articles={articles} categories={categories} />}
+        </div>
 
         {/* Photo & Video Gallery Highlights */}
         <section className="rmp-media-strip" aria-label="ফটো ও ভিডিও গ্যালারী">
