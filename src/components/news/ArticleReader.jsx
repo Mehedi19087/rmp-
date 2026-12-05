@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Headphones, Play, Pause, Sparkles, ChevronDown, Check, Volume2, RotateCcw } from "lucide-react";
+import { newsRequest } from "@/lib/news";
 import { plainParagraphs, safeUrl } from "@/lib/news-format";
 
 export function formatTime(value) {
@@ -24,7 +25,7 @@ export default function ArticleReader({id, audioUrl, audioStatus, audioDelayed, 
   useEffect(()=>{
     const controller = new AbortController();
     // Count a detail view only after the article reaches a browser.
-    fetch(`/api/news/articles/${encodeURIComponent(id)}/view/`, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({referrer_url:document.referrer}),signal:controller.signal}).catch(()=>{});
+    newsRequest(`articles/${encodeURIComponent(id)}/view/`, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({referrer_url:document.referrer}),signal:controller.signal}).catch(()=>{});
     return ()=>{controller.abort();};
   },[id]);
 
@@ -35,9 +36,7 @@ export default function ArticleReader({id, audioUrl, audioStatus, audioDelayed, 
     const timer=setInterval(async()=>{
       if (++attempts >= 12) clearInterval(timer);
       try {
-        const response=await fetch(`/api/news/articles/${encodeURIComponent(id)}/`,{signal:controller.signal});
-        if (!response.ok) return;
-        const data=await response.json();
+        const data=await newsRequest(`articles/${encodeURIComponent(id)}/`,{signal:controller.signal});
         setMedia({url:safeUrl(data.audio_file_url),status:data.audio_status,delayed:data.audio_is_delayed});
         if (data.ai_summary) setAiSummary(data.ai_summary);
       } catch { /* Keep the readable article available while audio is pending. */ }

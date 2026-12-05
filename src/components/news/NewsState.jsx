@@ -1,7 +1,8 @@
 import Link from "@/components/common/Link";
 import { Newspaper, RefreshCw } from "lucide-react";
 
-export default function NewsState({error = false, title}) {
+export default function NewsState({error = false, loading = false, title}) {
+  if (loading) return <div className="news-state" role="status">সংবাদ লোড হচ্ছে…</div>;
   return <div className="news-state" role={error ? "alert" : "status"}>
     <Newspaper size={34} aria-hidden="true" />
     <h2>{title || (error ? "সংবাদ লোড করা যায়নি" : "এখনো কোনো সংবাদ প্রকাশিত হয়নি")}</h2>

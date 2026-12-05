@@ -12,7 +12,7 @@ import { useNews } from "@/components/news/NewsProvider";
 import NewsState from "@/components/news/NewsState";
 import VideoPlayer from "@/components/news/VideoPlayer";
 export default function VideoPage() {
-  const {articles:mockNews,error} = useNews();
+  const {articles:mockNews,articlesLoading,error} = useNews();
   const [active, setActive] = useState(null);
   const [tab, setTab] = useState("সব ভিডিও");
   const closeRef = useRef(null);
@@ -61,7 +61,7 @@ export default function VideoPage() {
         </div>
         <section className="video-stage-shell">
           <div className="site-width video-stage">
-            {lead ? (
+            {articlesLoading ? <NewsState loading/> : lead ? (
               <button
                 className="video-feature"
                 onClick={() => setActive(lead)}

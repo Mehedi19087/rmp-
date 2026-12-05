@@ -1,8 +1,20 @@
+const dhakaTime = { timeZone: "Asia/Dhaka" };
+const publicationDay = new Intl.DateTimeFormat("en-CA", {
+  ...dhakaTime, year: "numeric", month: "2-digit", day: "2-digit",
+});
+const publicationLabel = new Intl.DateTimeFormat("bn-BD", { ...dhakaTime, dateStyle: "long" });
+const publicationTime = new Intl.DateTimeFormat("bn-BD", {
+  ...dhakaTime, hour: "numeric", minute: "2-digit", hour12: true,
+});
+const fullDateLabel = new Intl.DateTimeFormat("bn-BD", { ...dhakaTime, dateStyle: "full" });
+
 export function publicationDate(value) {
-  if (!value || Number.isNaN(new Date(value).getTime())) return "";
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit",
-  }).format(new Date(value));
+  const date = new Date(value);
+  return value && Number.isFinite(date.getTime()) ? publicationDay.format(date) : "";
+}
+
+export function newsDateLabels(now = new Date()) {
+  return { dateLabel: fullDateLabel.format(now), bengaliDateLabel: formatBengaliCalendarDate(now) };
 }
 
 export function plainParagraphs(value = "") {
@@ -89,6 +101,8 @@ export function safeArticleHtml(value = "") {
 
 export function normalizeArticle(article) {
   const published = article.published_at || article.created_at;
+  const date = new Date(published);
+  const validDate = Boolean(published) && Number.isFinite(date.getTime());
   const content = plainParagraphs(article.content);
   const contentHtml = safeArticleHtml(article.content);
   const summary = plainParagraphs(article.ai_summary).join(" ");
@@ -102,9 +116,9 @@ export function normalizeArticle(article) {
     audioDelayed: Boolean(article.audio_is_delayed),
     videoUrl: safeVideoUrl(article.video_url),
     photos: article.photos?.map((p) => typeof p === "string" ? safeUrl(p) : safeUrl(p.url)).filter(Boolean),
-    publishedISO: published || "", publicationDate: publicationDate(published),
-    publishedAt: publicationDate(published) ? new Date(published).toLocaleDateString("bn-BD", {timeZone:"Asia/Dhaka", dateStyle:"long"}) : "",
-    publishedTime: publicationDate(published) ? new Date(published).toLocaleTimeString("bn-BD", {timeZone:"Asia/Dhaka", hour:"numeric", minute:"2-digit", hour12:true}) : "",
+    publishedISO: published || "", publicationDate: validDate ? publicationDay.format(date) : "",
+    publishedAt: validDate ? publicationLabel.format(date) : "",
+    publishedTime: validDate ? publicationTime.format(date) : "",
     author: [article.author?.first_name, article.author?.last_name].filter(Boolean).join(" ") || "নিজস্ব প্রতিবেদক",
     districts: article.districts || [], isLive: Boolean(article.is_breaking),
     views: article.views ?? article.view_count ?? null,
@@ -169,12 +183,7 @@ function isGregorianLeapYear(year) {
  * Example: "১৩ অগ্রহায়ণ ১৪৩৩ বঙ্গাব্দ"
  */
 export function formatBengaliCalendarDate(date = new Date()) {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Dhaka",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(date);
+  const parts = publicationDay.formatToParts(date);
 
   const gYear = Number(parts.find((p) => p.type === "year")?.value);
   const gMonth = Number(parts.find((p) => p.type === "month")?.value);

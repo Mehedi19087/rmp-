@@ -10,7 +10,7 @@ import NewsState from "@/components/news/NewsState";
 import { isHomeCategory } from "@/lib/navigation";
 
 export default function Home() {
-  const { articles, categories, error } = useNews();
+  const { articles, categories, articlesLoading, error } = useNews();
   const homeCategories = categories
     .filter((c) => isHomeCategory(c.slug))
     .map((category) => ({
@@ -34,7 +34,8 @@ export default function Home() {
         </h1>
 
         {error && <NewsState error />}
-        {!error && !articles.length && (
+        {articlesLoading && <NewsState loading />}
+        {!articlesLoading && !error && !articles.length && (
           <NewsState
             title="রাজশাহী মেট্রোপলিটন পুলিশ অনলাইন নিউজ পোর্টাল"
             description="ব্যাকএন্ডে সংবাদ যুক্ত ও প্রকাশিত হলে এখানে সর্বশেষ খবর দেখতে পাবেন।"

@@ -8,7 +8,7 @@ import { useNews } from "@/components/news/NewsProvider";
 import NewsState from "@/components/news/NewsState";
 import { publicationDate } from "@/lib/news-format";
 function SearchContent({todayOnly = false}) {
-  const {articles:mockNews, categories, error} = useNews();
+  const {articles:mockNews, categories, articlesLoading, error} = useNews();
   const [params] = useSearchParams();
   const [query, setQuery] = useState(params.get("q") || "");
   const [category, setCategory] = useState("all");
@@ -122,7 +122,7 @@ function SearchContent({todayOnly = false}) {
         <div className="search-summary">
           <span>
             প্রাপ্ত ফলাফল:{" "}
-            <strong>{results.length.toLocaleString("bn-BD")}</strong>
+            <strong>{articlesLoading ? "…" : results.length.toLocaleString("bn-BD")}</strong>
           </span>
           <label>
             সাজানো
@@ -136,7 +136,7 @@ function SearchContent({todayOnly = false}) {
             </select>
           </label>
         </div>
-        {results.length ? (
+        {articlesLoading ? <NewsState loading/> : results.length ? (
           <>
             <div className="archive-results">
               {results.slice(0, limit).map((n) => (

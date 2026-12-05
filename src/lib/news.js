@@ -1,4 +1,4 @@
-import { normalizeArticle, decodeSegment, formatBengaliCalendarDate } from "./news-format.js";
+import { normalizeArticle, decodeSegment } from "./news-format.js";
 import { categoryOrder, DEFAULT_RMP_CATEGORIES } from "./navigation.js";
 
 import { API_BASE, TENANT_SLUG } from "./news-config.js";
@@ -22,30 +22,26 @@ export async function newsRequest(path, options = {}) {
 
 async function list(path, signal) {
   let data = await newsRequest(path, { signal });
-  const rows = Array.isArray(data) ? data : data.results || [];
+  const rows = Array.isArray(data) ? data : data?.results || [];
   const visited = new Set();
-  while (data.next && !visited.has(data.next)) {
+  while (data?.next && !visited.has(data.next)) {
     visited.add(data.next);
     const next = new URL(data.next, API_BASE);
     if (next.origin !== new URL(API_BASE).origin || !next.pathname.startsWith("/api/news/")) break;
     data = await newsRequest(next.pathname.slice("/api/news/".length) + next.search, { signal });
-    rows.push(...(Array.isArray(data) ? data : data.results || []));
+    rows.push(...(Array.isArray(data) ? data : data?.results || []));
   }
   return rows;
 }
 
-export async function getNewsDataset(signal) {
-  const results = await Promise.allSettled([list("categories/", signal), list("articles/", signal)]);
-  const fetchedCategories =
-    results[0].status === "fulfilled"
-      ? results[0].value.map((c) => ({
-          id: c.id,
-          name: c.name,
-          slug: c.slug,
-          serial: typeof c.serial === "number" ? c.serial : null,
-          subcategories: [],
-        }))
-      : [];
+export async function getCategories(signal) {
+  const fetchedCategories = (await list("categories/", signal)).map((category) => ({
+    id: category.id,
+    name: category.name,
+    slug: category.slug,
+    serial: typeof category.serial === "number" ? category.serial : null,
+    subcategories: [],
+  }));
   const categories = fetchedCategories.length > 0 ? fetchedCategories : [...DEFAULT_RMP_CATEGORIES];
   categories.sort((a, b) => {
     const aHasSerial = typeof a.serial === "number";
@@ -60,21 +56,15 @@ export async function getNewsDataset(signal) {
     const bIdx = categoryOrder.indexOf(b.slug);
     return (aIdx < 0 ? 99 : aIdx) - (bIdx < 0 ? 99 : bIdx);
   });
-  const articles =
-    results[1].status === "fulfilled"
-      ? results[1].value
-          .filter((a) => !a.status || a.status === "PUBLISHED")
-          .map(normalizeArticle)
-          .sort((a, b) => new Date(b.publishedISO) - new Date(a.publishedISO))
-      : [];
-  const now = new Date();
-  return {
-    categories,
-    articles,
-    dateLabel: now.toLocaleDateString("bn-BD", { timeZone: "Asia/Dhaka", dateStyle: "full" }),
-    bengaliDateLabel: formatBengaliCalendarDate(now),
-    error: results.some((r) => r.status === "rejected"),
-  };
+  return categories;
+}
+
+export async function getArticles(signal) {
+  const rows = await list("articles/", signal);
+  return rows
+    .filter((article) => !article.status || article.status === "PUBLISHED")
+    .map(normalizeArticle)
+    .sort((a, b) => Date.parse(b.publishedISO) - Date.parse(a.publishedISO));
 }
 
 export async function getArticle(slug, signal) {
@@ -122,15 +112,8 @@ export const DEFAULT_EDITORIAL_BOARD = [
 ];
 
 export async function getEditorialBoard(signal) {
-  try {
-    const rows = await list("editorial-board/", signal);
-    if (Array.isArray(rows) && rows.length > 0) {
-      return rows;
-    }
-  } catch {
-    // Fallback to default board if endpoint is unavailable.
-  }
-  return [...DEFAULT_EDITORIAL_BOARD];
+  const rows = await list("editorial-board/", signal);
+  return rows.length ? rows : DEFAULT_EDITORIAL_BOARD;
 }
 
 export async function getCategoryArticles(slug, district = "", signal) {

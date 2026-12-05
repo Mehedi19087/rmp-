@@ -1,5 +1,6 @@
 import Link from "@/components/common/Link";
 import { ChevronRight, Camera, Play } from "lucide-react";
+import NewsImage from "@/components/news/NewsImage";
 import PublicAd from "@/components/news/PublicAd";
 
 export function Brand({ english = false, className = "", imgClassName = "" }) {
@@ -14,7 +15,7 @@ export function Brand({ english = false, className = "", imgClassName = "" }) {
       }
     >
       <img
-        src="/images/rmp-logo.png"
+        src="/images/rmp-logo.webp"
         alt="রাজশাহী মেট্রোপলিটন পুলিশ অনলাইন নিউজ পোর্টাল"
         width={480}
         height={110}
@@ -73,8 +74,9 @@ export function NewsCard({
       <Link href={`/news/${news.id}`} className="card-link">
         {news.image && (
           <div className="news-image">
-            <img
+            <NewsImage
               src={news.image}
+              maxWidth={variant === "compact" ? 320 : 640}
               alt={news.title}
               loading={priority ? "eager" : "lazy"}
               fetchPriority={priority ? "high" : "auto"}

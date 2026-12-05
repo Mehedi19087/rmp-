@@ -49,7 +49,19 @@ export default defineConfig(({ mode }) => {
   const tenant = env.NEWS_TENANT_SLUG || TENANT_SLUG;
 
   return {
-    plugins: [react(), tailwindcss(), publicNewsProxy(tenant)],
+    plugins: [
+      react(),
+      tailwindcss(),
+      publicNewsProxy(tenant),
+      {
+        name: "preconnect-to-news-api",
+        transformIndexHtml: () => [{
+          tag: "link",
+          attrs: { rel: "preconnect", href: new URL(target).origin, crossorigin: "" },
+          injectTo: "head",
+        }],
+      },
+    ],
     resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
     define: Object.fromEntries(
       ["NEWS_API_BASE_URL", "NEWS_TENANT_SLUG", "NEXT_PUBLIC_NEWS_API_BASE_URL", "NEXT_PUBLIC_NEWS_TENANT_SLUG"]

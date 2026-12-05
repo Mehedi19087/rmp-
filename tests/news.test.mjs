@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizeArticle, plainParagraphs, publicationDate, safeArticleHtml, safeVideoUrl, decodeSegment } from '../src/lib/news-format.js';
-import { getNewsDataset, getArticle, getCategoryArticles } from '../src/lib/news.js';
+import { getArticles, getCategories, getArticle, getCategoryArticles } from '../src/lib/news.js';
+import { cacheNewsRequest } from '../src/lib/news-cache.js';
 import { navigationItems, isHomeCategory } from '../src/lib/navigation.js';
 
 const category={id:1,name:'অর্থনীতি',slug:'business'};
@@ -71,15 +72,31 @@ test('dataset follows pagination, sends the portal header, and excludes drafts',
   if(url.includes('page=2'))return json({results:[{...article,id:2,slug:'draft',status:'DRAFT'}],next:null});
   return json({results:[article],next:'https://newspaper.167.86.79.144.sslip.io/api/news/articles/?page=2'});
  });
- const data=await getNewsDataset();
- assert.equal(data.error,false);assert.equal(data.articles.length,1);assert.equal(data.categories[0].slug,'business');
+ const [articles, categories]=await Promise.all([getArticles(), getCategories()]);
+ assert.equal(articles.length,1);assert.equal(categories[0].slug,'business');
  assert.equal(requests.length,3);
  assert.ok(requests.every(({options})=>options.headers['X-Tenant-Slug']==='rmp'));
 });
-test('failed news requests produce an error state with no sample news',async(t)=>{
- t.mock.method(globalThis,'fetch',async()=>json({detail:'unavailable'},503));
- const data=await getNewsDataset();
- assert.equal(data.error,true);assert.deepEqual(data.articles,[]);assert.equal(data.categories.length,14);
+test('a failed feed rejects independently of the category list',async(t)=>{
+ t.mock.method(globalThis,'fetch',async(url)=>url.includes('/categories/') ? json([category]) : json({detail:'unavailable'},503));
+ await assert.rejects(getArticles(), { status: 503 });
+ assert.equal((await getCategories())[0].slug,'business');
+});
+test('news cache shares requests for 30 seconds and retries failed refreshes',async(t)=>{
+ t.mock.timers.enable({ apis: ['Date'], now: 0 });
+ let calls=0;
+ const request=cacheNewsRequest(async()=>{
+  calls++;
+  if (calls===2) throw new Error('Unavailable');
+  return calls;
+ });
+ assert.deepEqual(await Promise.all([request.load(), request.load()]), [1,1]);
+ t.mock.timers.tick(29_999);
+ assert.equal(await request.load(),1);
+ t.mock.timers.tick(1);
+ await assert.rejects(request.load(), /Unavailable/);
+ assert.equal(request.read(),1);
+ assert.equal(await request.load(),3);
 });
 test('detail lookups encode a Bangla slug exactly once and distinguish missing from failed',async(t)=>{
  let requested='';

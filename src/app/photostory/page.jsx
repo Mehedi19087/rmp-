@@ -12,7 +12,7 @@ import { useNews } from "@/components/news/NewsProvider";
 import NewsState from "@/components/news/NewsState";
 import Link from "@/components/common/Link";
 export default function PhotoPage() {
-  const {articles:mockNews,error} = useNews();
+  const {articles:mockNews,articlesLoading,error} = useNews();
   const stories = mockNews.filter((n) => n.category === "photostory" && n.image || n.photos?.length);
   const lead = stories[0];
   return (
@@ -32,7 +32,8 @@ export default function PhotoPage() {
           ]}
         />
         {error && <NewsState error/>}
-        {!error && !lead && <NewsState title="ছবির গল্প এখনো প্রকাশিত হয়নি"/>}
+        {articlesLoading && <NewsState loading/>}
+        {!articlesLoading && !error && !lead && <NewsState title="ছবির গল্প এখনো প্রকাশিত হয়নি"/>}
         {lead && (
           <div className="gallery-layout">
             <div>

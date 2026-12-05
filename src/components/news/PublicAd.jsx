@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { newsRequest } from "@/lib/news";
 import { safeUrl } from "@/lib/news-format";
 
 export default function PublicAd({slot}) {
@@ -7,9 +8,8 @@ export default function PublicAd({slot}) {
   const impressed = useRef(null);
   useEffect(() => {
     const controller = new AbortController();
-    fetch(`/api/news/ads/?slot=${slot}`, {signal:controller.signal})
-      .then((r) => r.ok ? r.json() : [])
-      .then((data) => setAd((Array.isArray(data) ? data : data.results || [])[0] || null))
+    newsRequest(`ads/?slot=${encodeURIComponent(slot)}`, {signal:controller.signal})
+      .then((data) => setAd((Array.isArray(data) ? data : data?.results || [])[0] || null))
       .catch(() => {});
     return () => controller.abort();
   }, [slot]);
@@ -18,7 +18,7 @@ export default function PublicAd({slot}) {
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting && impressed.current !== ad.id) {
         impressed.current = ad.id;
-        fetch(`/api/news/ads/${ad.id}/impression/`, {method:"POST"}).catch(()=>{});
+        newsRequest(`ads/${ad.id}/impression/`, {method:"POST"}).catch(()=>{});
         observer.disconnect();
       }
     }, {threshold:0.5});
@@ -29,7 +29,7 @@ export default function PublicAd({slot}) {
   return <div className={`public-ad public-ad-${slot.toLowerCase()}`}>
     <span>বিজ্ঞাপন</span>
     <a ref={anchor} href={safeUrl(ad.target_url)} target="_blank" rel="noopener sponsored" aria-label={`${ad.title} — বিজ্ঞাপন`}
-      onClick={() => {fetch(`/api/news/ads/${ad.id}/click/`, {method:"POST", keepalive:true}).catch(()=>{});}}>
+      onClick={() => {newsRequest(`ads/${ad.id}/click/`, {method:"POST", keepalive:true}).catch(()=>{});}}>
       <img src={safeUrl(ad.image_url)} alt={ad.title} loading="lazy" />
     </a>
   </div>;

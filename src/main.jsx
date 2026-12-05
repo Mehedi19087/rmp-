@@ -1,6 +1,6 @@
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, Outlet, RouterProvider, ScrollRestoration } from "react-router-dom";
-import PublicLayout, { loadNews } from "./app/layout";
+import PublicLayout from "./app/layout";
 import Home from "./app/page";
 import Archive from "./app/archive/page";
 import Search from "./app/search/page";
@@ -35,8 +35,6 @@ const router = createBrowserRouter([{
   children: [
     {
       Component: PublicLayout,
-      loader: loadNews,
-      shouldRevalidate: ({ currentUrl, nextUrl }) => currentUrl.pathname !== nextUrl.pathname,
       children: [
         { index: true, Component: Home },
         { path: "news/:id", loader: loadArticle, Component: Article },
