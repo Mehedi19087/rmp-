@@ -7,6 +7,7 @@ import { isEditorRole, articlesApi, categoriesApi } from "@/lib/api-client.js";
 import { useAdminAuth } from "@/lib/admin-auth.jsx";
 import { Button, Input, Label, Textarea, Select, Switch } from "@/components/admin/ui.jsx";
 import RichTextEditor from "@/components/admin/RichTextEditor.jsx";
+import UploadImagePreview from "@/components/admin/UploadImagePreview.jsx";
 import { plainParagraphs } from "@/lib/news-format.js";
 import { districts } from "@/lib/districts.js";
 import { Send, CheckCircle2, Save, ImagePlus, X, ArrowLeft } from "lucide-react";
@@ -182,7 +183,7 @@ export default function NewArticlePage() {
           <Label>ফিচার ছবি</Label>
           {imagePreview ? (
             <div className="relative border rounded-lg overflow-hidden bg-neutral-100 max-w-md">
-              <img src={imagePreview} alt="প্রিভিউ" className="w-full h-48 object-cover" />
+              <UploadImagePreview key={imagePreview} src={imagePreview} file={imageFile} className="w-full h-48 object-cover" />
               <button
                 type="button"
                 onClick={clearImage}

@@ -1,41 +1,25 @@
 import { useEffect } from "react";
+import { articleMetaTags } from "@/lib/article-metadata";
 
 export default function PageMetadata({ title, description, articleUrl, imageUrl, imageAlt }) {
   useEffect(() => {
-    const originalTitle = document.title;
+    const titleTag = document.querySelector("title");
+    const originalTitle = titleTag.dataset.default ?? document.title;
     const descriptionTag = document.querySelector('meta[name="description"]');
-    const originalDescription = descriptionTag.content;
+    const originalDescription = descriptionTag.dataset.default ?? descriptionTag.content;
     const tags = [];
 
+    document.head.querySelectorAll("[data-article-metadata]").forEach((tag) => tag.remove());
+    delete titleTag.dataset.default;
+    delete descriptionTag.dataset.default;
     document.title = title;
-    if (description) descriptionTag.content = description;
+    descriptionTag.content = description || originalDescription;
 
     if (articleUrl) {
-      const openGraph = {
-        title,
-        description,
-        url: articleUrl,
-        site_name: "RMP Online News",
-        type: "article",
-        image: imageUrl,
-        "image:secure_url": imageUrl,
-        "image:width": "1200",
-        "image:height": "650",
-        "image:alt": imageAlt,
-        "image:type": "image/jpeg",
-      };
-      const twitter = { card: "summary_large_image", title, description, image: imageUrl };
-
-      for (const [prefix, values, attribute] of [
-        ["og", openGraph, "property"],
-        ["twitter", twitter, "name"],
-      ]) {
-        for (const [name, content] of Object.entries(values)) {
-          const tag = document.createElement("meta");
-          tag.setAttribute(attribute, `${prefix}:${name}`);
-          tag.content = content;
-          tags.push(tag);
-        }
+      for (const attributes of articleMetaTags({ title, description, articleUrl, imageUrl, imageAlt })) {
+        const tag = document.createElement("meta");
+        for (const [name, value] of Object.entries(attributes)) tag.setAttribute(name, value);
+        tags.push(tag);
       }
 
       const canonical = document.createElement("link");

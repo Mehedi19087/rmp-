@@ -1,5 +1,6 @@
 import Link from "@/components/common/Link";
 import { decodeSegment } from "@/lib/news-format";
+import { getArticleMetadata } from "@/lib/article-metadata";
 import { useLoaderData } from "react-router-dom";
 import PageMetadata from "@/components/common/PageMetadata";
 import { useNews } from "@/components/news/NewsProvider";
@@ -24,13 +25,9 @@ export async function loadArticle({ params, request }) {
 export default function Article() {
   const { id, article, error, notFound: missing } = useLoaderData();
   const { articles, categories } = useNews();
-  const metadata = <PageMetadata
-    title={article ? `${article.title} | RMP Online News` : "সংবাদ পাওয়া যায়নি | RMP Online News"}
-    description={article?.subtitle || article?.aiSummary || article?.content?.[0]?.slice(0, 160) || "রাজশাহী মেট্রোপলিটন পুলিশ অনলাইন নিউজ পোর্টাল"}
-    articleUrl={`https://news.rmp.gov.bd/news/${encodeURIComponent(id)}`}
-    imageUrl={new URL(article?.image || "/images/rmp-logo.png", "https://news.rmp.gov.bd").href}
-    imageAlt={article?.title || "RMP Online News"}
-  />;
+  const metadata = article
+    ? <PageMetadata {...getArticleMetadata(article, id)} />
+    : <PageMetadata title="সংবাদ পাওয়া যায়নি | RMP Online News" />;
   if (missing) return <>{metadata}<NotFound /></>;
   if (error || !article) return <>{metadata}<Header/><main className="site-width"><NewsState error/></main><Footer/></>;
   const related=articles.filter((a)=>a.id!==id && a.category===article.category).slice(0,3);

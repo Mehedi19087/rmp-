@@ -23,11 +23,11 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Deploy on Vercel
 
-`npm run build` creates the static site in `dist/`. The checked-in `vercel.json` selects Vite, serves the React app at the existing public and admin URLs, and forwards the existing public `/api/news/*` reads and tracking calls to Django through Vercel routing. The frontend deployment uses no Vercel Functions.
+`npm run build` creates the site in `dist/`. The checked-in `vercel.json` selects Vite, serves the React app at the existing public and admin URLs, and forwards the existing public `/api/news/*` reads and tracking calls to Django through Vercel routing.
 
 The browser loads live news from Django and uses the existing admin API and authentication. Keep the two public settings in `.env.example` when deploying the RMP tenant. If you point the frontend at a different Django instance or tenant, update the API rewrite destinations and `X-Tenant-Slug` in `vercel.json` as well. For local production-style testing, run `npm run build` and then `npm start`.
 
-Page titles and article metadata are populated when React loads the route. Crawlers that read only the initial HTML will see the site's default title and description.
+A Vercel Function adds the article title, description, and featured image to the initial HTML for `/news/:id` and `/article/:id`. Vite development and preview serve the same metadata locally. React updates it during client-side navigation.
 
 ## Verification Commands
 

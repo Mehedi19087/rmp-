@@ -7,6 +7,7 @@ import { isEditorRole, articlesApi, categoriesApi } from "@/lib/api-client.js";
 import { useAdminAuth } from "@/lib/admin-auth.jsx";
 import { Button, Input, Label, Textarea, Select, Switch } from "@/components/admin/ui.jsx";
 import RichTextEditor from "@/components/admin/RichTextEditor.jsx";
+import UploadImagePreview from "@/components/admin/UploadImagePreview.jsx";
 import { plainParagraphs } from "@/lib/news-format.js";
 import { districts } from "@/lib/districts.js";
 import { Save, Send, CheckCircle2, ImagePlus, X, ArrowLeft } from "lucide-react";
@@ -205,9 +206,10 @@ export default function EditArticlePage() {
           <Label>ফিচার ছবি</Label>
           {imagePreview || currentImage ? (
             <div className="relative border rounded-lg overflow-hidden bg-neutral-100 max-w-md">
-              <img
+              <UploadImagePreview
+                key={imagePreview || currentImage}
                 src={imagePreview || currentImage}
-                alt="প্রিভিউ"
+                file={imageFile}
                 className="w-full h-48 object-cover"
               />
               <button
@@ -226,6 +228,7 @@ export default function EditArticlePage() {
             <label className="flex flex-col items-center justify-center border-2 border-dashed border-neutral-300 hover:border-neutral-400 rounded-lg p-6 cursor-pointer bg-neutral-50/50 hover:bg-neutral-50 transition-colors">
               <ImagePlus className="w-8 h-8 text-neutral-400 mb-2" />
               <span className="text-sm font-medium text-neutral-700">নতুন ছবি বাছাই করুন</span>
+              <span className="text-xs text-neutral-500 mt-1">সর্বোচ্চ ৮ MB (JPG, PNG, WebP)</span>
               <input
                 type="file"
                 accept={ACCEPTED_IMAGE_TYPES.join(",")}

@@ -3,10 +3,10 @@ import { categoryOrder, DEFAULT_RMP_CATEGORIES } from "./navigation.js";
 
 import { API_BASE, TENANT_SLUG } from "./news-config.js";
 
-export async function newsRequest(path, options = {}) {
-  const response = await fetch(`${API_BASE}/api/news/${path}`, {
+export async function newsRequest(path, options = {}, { apiBase = API_BASE, tenant = TENANT_SLUG } = {}) {
+  const response = await fetch(`${apiBase}/api/news/${path}`, {
     ...options,
-    headers: { "X-Tenant-Slug": TENANT_SLUG, ...options.headers },
+    headers: { "X-Tenant-Slug": tenant, ...options.headers },
     cache: "no-store",
     signal: options.signal
       ? AbortSignal.any([options.signal, AbortSignal.timeout(12000)])
@@ -63,14 +63,22 @@ export async function getArticles(signal) {
   const rows = await list("articles/", signal);
   return rows
     .filter((article) => !article.status || article.status === "PUBLISHED")
-    .map(normalizeArticle)
+    .map((article) => normalizeArticle(article, API_BASE))
     .sort((a, b) => Date.parse(b.publishedISO) - Date.parse(a.publishedISO));
 }
 
-export async function getArticle(slug, signal) {
+export async function getArticle(slug, signal, config) {
+  const id = decodeSegment(slug);
+  if (!id || id === "." || id === ".." || /[/\\]/.test(id)) {
+    return { article: null, error: false, notFound: true };
+  }
   try {
+    const article = await newsRequest(`articles/${encodeURIComponent(id)}/`, { signal }, config);
+    if (article.status && article.status !== "PUBLISHED") {
+      return { article: null, error: false, notFound: true };
+    }
     return {
-      article: normalizeArticle(await newsRequest(`articles/${encodeURIComponent(decodeSegment(slug))}/`, { signal })),
+      article: normalizeArticle(article, config?.apiBase || API_BASE),
       error: false,
     };
   } catch (error) {
@@ -121,7 +129,7 @@ export async function getCategoryArticles(slug, district = "", signal) {
   try {
     const rows = await list(`articles/?${query}`, signal);
     return {
-      articles: rows.filter((a) => !a.status || a.status === "PUBLISHED").map(normalizeArticle),
+      articles: rows.filter((a) => !a.status || a.status === "PUBLISHED").map((article) => normalizeArticle(article, API_BASE)),
       error: false,
     };
   } catch {

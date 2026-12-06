@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Plus, Trash2, Pencil, ImagePlus, RefreshCw, X, ExternalLink } from "lucide-react";
 import { AdminLayout, PageHeader } from "@/components/admin/AdminLayout.jsx";
+import UploadImagePreview from "@/components/admin/UploadImagePreview.jsx";
 import { adsApi } from "@/lib/api-client.js";
 import { Button, Input, Label, Select, Switch, Badge } from "@/components/admin/ui.jsx";
 
@@ -39,6 +40,12 @@ export default function AdsPage() {
 
   useEffect(load, [filter]);
 
+  useEffect(() => {
+    return () => {
+      if (imagePreview.startsWith("blob:")) URL.revokeObjectURL(imagePreview);
+    };
+  }, [imagePreview]);
+
   const resetForm = () => {
     setEditingId(null);
     setTitle("");
@@ -56,6 +63,7 @@ export default function AdsPage() {
     setSlot(ad.slot || "BANNER_TOP");
     setTargetUrl(ad.target_url || "");
     setIsActive(Boolean(ad.is_active));
+    setImageFile(null);
     setImagePreview(ad.image_url || "");
     setShowForm(true);
   };
@@ -203,7 +211,7 @@ export default function AdsPage() {
             <Label>বিজ্ঞাপনের ছবি *</Label>
             {imagePreview ? (
               <div className="relative border rounded p-2 bg-neutral-50 max-w-sm">
-                <img src={imagePreview} alt="" className="max-h-40 object-contain mx-auto" />
+                <UploadImagePreview key={imagePreview} src={imagePreview} file={imageFile} className="max-h-40 object-contain mx-auto" />
                 <button
                   type="button"
                   onClick={() => {

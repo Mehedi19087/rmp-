@@ -99,7 +99,7 @@ export function safeArticleHtml(value = "") {
   });
 }
 
-export function normalizeArticle(article) {
+export function normalizeArticle(article, mediaBase) {
   const published = article.published_at || article.created_at;
   const date = new Date(published);
   const validDate = Boolean(published) && Number.isFinite(date.getTime());
@@ -109,7 +109,7 @@ export function normalizeArticle(article) {
   return {
     id: article.slug, apiId: article.id, title: article.title,
     category: article.category?.slug || "", categoryLabel: article.category?.name || "সংবাদ",
-    image: safeUrl(article.featured_image_url),
+    image: safeUrl(article.featured_image_url, mediaBase),
     subtitle: article.excerpt || summary || content[0] || "",
     content, contentHtml, aiSummary: summary,
     audioUrl: safeUrl(article.audio_file_url), audioStatus: article.audio_status || "",
@@ -126,9 +126,9 @@ export function normalizeArticle(article) {
   };
 }
 
-export function safeUrl(value) {
-  if (!value) return "";
-  try { const url = new URL(value); return ["https:", "http:"].includes(url.protocol) ? url.href : ""; }
+export function safeUrl(value, base) {
+  if (typeof value !== "string" || !value.trim()) return "";
+  try { const url = new URL(value, base); return ["https:", "http:"].includes(url.protocol) ? url.href : ""; }
   catch { return ""; }
 }
 

@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { renderArticlePage } from '../src/lib/article-page.server.js';
 import { normalizeArticle, plainParagraphs, publicationDate, safeArticleHtml, safeVideoUrl, decodeSegment } from '../src/lib/news-format.js';
 import { getArticles, getCategories, getArticle, getCategoryArticles } from '../src/lib/news.js';
 import { cacheNewsRequest } from '../src/lib/news-cache.js';
@@ -107,4 +109,34 @@ test('detail lookups encode a Bangla slug exactly once and distinguish missing f
  assert.equal((await getArticle('missing')).notFound,true);
  globalThis.fetch=async()=>json({},503);
  assert.equal((await getArticle('failed')).error,true);
+});
+
+test('article previews expose the featured image and escaped metadata in the initial HTML', async (t) => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  t.mock.method(globalThis, 'fetch', async () => json({
+    ...article,
+    title: 'বাংলা সংবাদ " & <বিশেষ>',
+    featured_image_url: '/media/article.webp?width=1200&height=630',
+    excerpt: 'সংবাদের বিবরণ',
+  }));
+  const page = await renderArticlePage(html, encodeURIComponent(article.slug), {
+    apiBase: 'https://news-api.example',
+    tenant: 'rmp',
+  });
+  assert.equal(page.status, 200);
+  const head = page.html.split('</head>')[0];
+  assert.ok(head.includes('property="og:image" content="https://news-api.example/media/article.webp?width=1200&amp;height=630"'));
+  assert.ok(head.includes('name="twitter:image" content="https://news-api.example/media/article.webp'));
+  assert.ok(head.includes('বাংলা সংবাদ &quot; &amp; &lt;বিশেষ&gt;'));
+  assert.ok(head.includes(`rel="canonical" href="https://news.rmp.gov.bd/news/${encodeURIComponent(article.slug)}"`));
+});
+
+test('article previews use the site shell for missing, unpublished, or unavailable articles', async (t) => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const fetch = t.mock.method(globalThis, 'fetch', async () => json({ ...article, status: 'DRAFT' }));
+  assert.deepEqual(await renderArticlePage(html, article.slug), { status: 404, html });
+  fetch.mock.mockImplementation(async () => json({}, 404));
+  assert.deepEqual(await renderArticlePage(html, article.slug), { status: 404, html });
+  fetch.mock.mockImplementation(async () => json({}, 503));
+  assert.deepEqual(await renderArticlePage(html, article.slug), { status: 200, html });
 });
