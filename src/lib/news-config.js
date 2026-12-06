@@ -3,3 +3,4 @@ export const API_BASE = (
   "https://newspaper.167.86.79.144.sslip.io"
 ).replace(/\/+$/, "");
 export const TENANT_SLUG = import.meta.env?.NEWS_TENANT_SLUG || globalThis.process?.env?.NEWS_TENANT_SLUG || "rmp";
+export const FEATURED_IMAGE_SIZE = { width: 1200, height: 650 };

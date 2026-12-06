@@ -1,6 +1,7 @@
 import Link from "@/components/common/Link";
 import { decodeSegment } from "@/lib/news-format";
 import { getArticleMetadata } from "@/lib/article-metadata";
+import { FEATURED_IMAGE_SIZE } from "@/lib/news-config";
 import { useLoaderData } from "react-router-dom";
 import PageMetadata from "@/components/common/PageMetadata";
 import { useNews } from "@/components/news/NewsProvider";
@@ -44,7 +45,7 @@ export default function Article() {
       <h1>{article.title}</h1>
       <div className="journal-byline"><div className="journal-author"><span className="journal-author-icon"><User size={21}/></span><div><strong>{article.author}</strong><div><span><Calendar size={13}/>{article.publishedAt}</span>{article.publishedTime && <span><Clock size={13}/>{article.publishedTime}</span>}<span className="rmp-print-hide"><BookOpen size={13}/>{minutes.toLocaleString("bn-BD")} মিনিট পাঠ</span>{typeof article.views === "number" && <span className="rmp-print-hide"><Eye size={13}/>{article.views.toLocaleString("bn-BD")} বার পঠিত</span>}</div></div></div><ArticleTools id={id} title={article.title}/></div>
     </header>
-      {article.image && <figure className="journal-article-photo"><img src={article.image} alt={article.title} width={1200} height={650} fetchPriority="high"/>{(article.caption || article.photoCredit) && <figcaption>{article.caption}{article.photoCredit && ` · ছবি: ${article.photoCredit}`}</figcaption>}</figure>}
+      {article.image && <figure className="journal-article-photo"><img src={article.image} alt={article.title} {...FEATURED_IMAGE_SIZE} fetchPriority="high"/>{(article.caption || article.photoCredit) && <figcaption>{article.caption}{article.photoCredit && ` · ছবি: ${article.photoCredit}`}</figcaption>}</figure>}
       {article.videoUrl && <VideoPlayer key={article.videoUrl} url={article.videoUrl} title={article.title} poster={article.image}/>}
       <ArticleReader key={id} id={id} audioUrl={article.audioUrl} audioStatus={article.audioStatus} audioDelayed={article.audioDelayed} summary={article.aiSummary}/>
       {article.contentHtml ? (

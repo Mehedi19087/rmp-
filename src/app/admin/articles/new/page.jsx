@@ -8,12 +8,10 @@ import { useAdminAuth } from "@/lib/admin-auth.jsx";
 import { Button, Input, Label, Textarea, Select, Switch } from "@/components/admin/ui.jsx";
 import RichTextEditor from "@/components/admin/RichTextEditor.jsx";
 import UploadImagePreview from "@/components/admin/UploadImagePreview.jsx";
+import FeaturedImagePicker, { ACCEPTED_IMAGE_TYPES, MAX_IMAGE_SIZE } from "@/components/admin/FeaturedImagePicker.jsx";
 import { plainParagraphs } from "@/lib/news-format.js";
 import { districts } from "@/lib/districts.js";
-import { Send, CheckCircle2, Save, ImagePlus, X, ArrowLeft } from "lucide-react";
-
-const MAX_IMAGE_SIZE = 8 * 1024 * 1024;
-const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+import { Send, CheckCircle2, Save, X, ArrowLeft } from "lucide-react";
 
 export default function NewArticlePage() {
   const navigate = useNavigate();
@@ -193,17 +191,7 @@ export default function NewArticlePage() {
               </button>
             </div>
           ) : (
-            <label className="flex flex-col items-center justify-center border-2 border-dashed border-neutral-300 hover:border-neutral-400 rounded-lg p-6 cursor-pointer bg-neutral-50/50 hover:bg-neutral-50 transition-colors">
-              <ImagePlus className="w-8 h-8 text-neutral-400 mb-2" />
-              <span className="text-sm font-medium text-neutral-700">ছবি নির্বাচন করতে ক্লিক করুন</span>
-              <span className="text-xs text-neutral-400 mt-1">সর্বোচ্চ ৮ MB (JPG, PNG, WebP)</span>
-              <input
-                type="file"
-                accept={ACCEPTED_IMAGE_TYPES.join(",")}
-                onChange={(e) => handleImageChange(e.target.files?.[0] || null)}
-                className="hidden"
-              />
-            </label>
+            <FeaturedImagePicker onSelect={handleImageChange} />
           )}
         </div>
 
