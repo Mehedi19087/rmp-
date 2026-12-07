@@ -261,10 +261,27 @@
 .journal-article .reader-audio,.journal-article .reader-summary{margin:0;padding:var(--article-inset)}
 .journal-article .reader-summary ul{margin-top:16px;padding-top:16px;gap:16px}
 .journal-article .reader-summary-note{margin-top:16px;padding-top:16px}
-.journal-article-body{width:100%;max-width:none;margin:0;font-size:22px;line-height:1;color:#27313f;overflow-wrap:anywhere}
-.journal-article-body p{margin:0;text-align:justify;text-justify:inter-word}
-.journal-article-body p+p{margin-top:16px}
-.journal-article-body li{text-align:justify;text-justify:inter-word}
+@font-face{
+ font-family:"Noto Serif Bengali";
+ src:url("/fonts/noto-serif-bengali/bengali.woff2") format("woff2");
+ font-style:normal;
+ font-weight:400 700;
+ font-display:swap;
+ unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+1CD0,U+1CD2,U+1CD5-1CD6,U+1CD8,U+1CE1,U+1CEA,U+1CED,U+1CF2,U+1CF5-1CF7,U+200C-200D,U+20B9,U+25CC,U+A8F1,U+11DF0-11DF1;
+}
+.journal-article-body{
+ width:100%;
+ max-width:42rem;
+ margin:0 auto;
+ font-family:"Noto Serif Bengali",Georgia,var(--font-bangla);
+ font-size:1.25rem;
+ line-height:1.65;
+ color:#27313f;
+ text-align:start;
+ overflow-wrap:anywhere;
+}
+.journal-article-body p{margin:0}
+.journal-article-body p+p{margin-top:1em}
 .journal-article-body strong,.journal-article-body b{font-weight:700;color:#0f172a}
 .journal-article-body em,.journal-article-body i{font-style:italic}
 .journal-article-body u{text-decoration:underline;text-underline-offset:3px}
@@ -306,7 +323,7 @@
  .journal-article-heading h1{font-size:32px;line-height:1.45}
  .journal-article-category{font-size:18px}
  .journal-byline{flex-direction:column;align-items:stretch}
- .journal-article-body{font-size:21px}
+ .journal-article-body{font-size:1.1875rem}
  .journal-article-layout>.journal-sidebar{display:flex;padding-top:24px}
  .journal-article .reader-audio-heading{margin-bottom:16px}
  .journal-article .reader-summary-toggle strong{font-size:22px}
